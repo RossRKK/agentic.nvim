@@ -1088,6 +1088,22 @@ nil keeps the provider's name.
   }
 <
 
+                                            *agentic-host-replacement*
+Host replacement ~
+Places the session `/new`, `/resume` or a provider switch starts, instead of
+agentic swapping it into the current one's windows. Called with the new
+session, the one it started from (nil without one) and whether that one is to
+end, which the function then does too. True when placed; false ends the new
+session and leaves the old one.
+>lua
+  --- @type agentic.PartialUserConfig
+  opts = {
+    host_replacement = function(target, source, replaces_source)
+      return my_tabs.host(target, source, replaces_source)
+    end,
+  }
+<
+
                                                *agentic-message-icons*
 Message icons ~
 >lua

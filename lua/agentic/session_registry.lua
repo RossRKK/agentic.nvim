@@ -52,6 +52,30 @@ end
 --- @type fun(source: agentic.SessionManager|nil, target: agentic.SessionManager, opts: agentic.SessionReplacementOpts, destroy_target_on_rollback: boolean): boolean
 local commit_replacement
 
+--- Hands `target`'s placement, and ending `source` when it `replaces_source`, to the embedder's `host_replacement`.
+--- @param target agentic.SessionManager
+--- @param source agentic.SessionManager|nil
+--- @param replaces_source boolean
+--- @param rollback_target fun()
+--- @return boolean committed
+local function hosted_by_embedder(
+    target,
+    source,
+    replaces_source,
+    rollback_target
+)
+    local ok, placed =
+        pcall(Config.host_replacement, target, source, replaces_source)
+    if not ok then
+        Logger.notify("host_replacement error: " .. vim.inspect(placed))
+    end
+    if ok and placed then
+        return true
+    end
+    rollback_target()
+    return false
+end
+
 local start_new_from, resume_from
 
 --- @param provider_name agentic.UserConfig.ProviderName|nil Defaults to `Config.provider`
@@ -231,6 +255,9 @@ commit_replacement = function(source, target, opts, destroy_target_on_rollback)
     end
 
     if not source then
+        if Config.host_replacement then
+            return hosted_by_embedder(target, nil, false, rollback_target)
+        end
         -- A source-less start has no continuity donor, even if unrelated hidden
         -- sessions remain registered.
         target.widget.size = target.widget.size or {}
@@ -256,6 +283,15 @@ commit_replacement = function(source, target, opts, destroy_target_on_rollback)
             rollback_target()
             return false
         end
+    end
+
+    if Config.host_replacement then
+        return hosted_by_embedder(
+            target,
+            source,
+            not opts.retain_source,
+            rollback_target
+        )
     end
 
     local source_tab = source.widget:get_visible_tab_id()

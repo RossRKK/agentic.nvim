@@ -1364,6 +1364,27 @@ from `agent_name`; returning `nil` keeps `Agent - <provider name>`:
 }
 ```
 
+### Placing Sessions Started From a Chat
+
+`/new`, `/resume` and a provider switch start a session that takes the current
+one's place in agentic's own windows. To place it yourself, such as in a tab of
+your own window manager, give `host_replacement`. It gets the new session, the
+one it was started from (`nil` without one) and whether that one is to end;
+when it is, ending it is yours too. Return `true` once placed; `false` ends the
+new session and leaves the old one as it was:
+
+```lua
+{
+  "carlos-algms/agentic.nvim",
+  --- @type agentic.PartialUserConfig
+  opts = {
+    host_replacement = function(target, source, replaces_source)
+      return my_tabs.host(target, source, replaces_source)
+    end,
+  },
+}
+```
+
 ### Customizing Message Icons
 
 You can customize the icons used for messages and interaction states:

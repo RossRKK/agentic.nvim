@@ -6,6 +6,7 @@ local session_manager_mock
 local session_starter_mock
 local agent_instance_mock
 local lifecycle_session_registry
+local lifecycle_config
 
 describe("agentic.SessionRegistry", function()
     --- @type agentic.SessionRegistry
@@ -183,6 +184,7 @@ describe("agentic.SessionRegistry", function()
 
     SessionRegistry = require("agentic.session_registry")
     lifecycle_session_registry = SessionRegistry
+    lifecycle_config = config_mock
 
     for key, value in pairs(original_loaded) do
         package.loaded[key] = value
@@ -1870,6 +1872,102 @@ describe("agentic.SessionRegistry one-shot lifecycle", function()
         assert.equal(0, prepare_count)
         assert.same({}, target.widget.size)
         assert.same({ "target:start", "target:show" }, events)
+    end)
+
+    describe("with host_replacement", function()
+        local hosted
+
+        before_each(function()
+            hosted = {}
+            lifecycle_config.host_replacement = function(
+                target,
+                source,
+                replaces_source
+            )
+                hosted[#hosted + 1] = {
+                    target = target,
+                    source = source,
+                    replaces_source = replaces_source,
+                }
+                return true
+            end
+        end)
+
+        after_each(function()
+            lifecycle_config.host_replacement = nil
+        end)
+
+        --- @param opts agentic.SessionReplacementOpts|nil
+        local function replace_registered_source(opts)
+            local source =
+                new_session("source", vim.api.nvim_get_current_tabpage())
+            source.session_key = 40
+            source.widget.session_key = 40
+            SessionRegistry.sessions[40] = source
+            local target = SessionRegistry.replace(
+                source,
+                "claude-acp",
+                { kind = "new" },
+                vim.tbl_extend(
+                    "force",
+                    { agent = new_agent("Injected") },
+                    opts or {}
+                )
+            )
+            target.ready_callback(target)
+            return source, target
+        end
+
+        it(
+            "leaves placing the target and ending the source to the embedder",
+            function()
+                local source, target = replace_registered_source()
+
+                assert.same({
+                    {
+                        target = target,
+                        source = source,
+                        replaces_source = true,
+                    },
+                }, hosted)
+                assert.same({ "target:start" }, events)
+                assert.equal(source, SessionRegistry.get(40))
+            end
+        )
+
+        it("says a kept source is not replaced", function()
+            replace_registered_source({ retain_source = true })
+
+            assert.is_false(hosted[1].replaces_source)
+        end)
+
+        it("hands over a source-less start with nothing to replace", function()
+            local target = SessionRegistry.replace(
+                nil,
+                "claude-acp",
+                { kind = "new" },
+                { agent = new_agent("Injected") }
+            )
+            target.ready_callback(target)
+
+            assert.same(
+                { { target = target, replaces_source = false } },
+                hosted
+            )
+            assert.same({ "target:start" }, events)
+        end)
+
+        it("destroys a target the embedder could not place", function()
+            lifecycle_config.host_replacement = function()
+                return false
+            end
+
+            local source, target = replace_registered_source()
+
+            assert.equal(source, SessionRegistry.get(40))
+            assert.is_nil(SessionRegistry.get(target.session_key))
+            assert.same({ "target:start", "target:destroy" }, events)
+        end)
     end)
 
     it("inherits size from the replaced source, not global recency", function()
