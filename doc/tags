@@ -26,6 +26,7 @@ agentic-folding-config	agentic.txt	/*agentic-folding-config*
 agentic-health-check	agentic.txt	/*agentic-health-check*
 agentic-highlight-groups	agentic.txt	/*agentic-highlight-groups*
 agentic-hooks	agentic.txt	/*agentic-hooks*
+agentic-host-replacement	agentic.txt	/*agentic-host-replacement*
 agentic-image-paste	agentic.txt	/*agentic-image-paste*
 agentic-images	agentic.txt	/*agentic-images*
 agentic-install-auggie	agentic.txt	/*agentic-install-auggie*
