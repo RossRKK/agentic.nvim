@@ -21,4 +21,52 @@ describe("agentic.theme", function()
             assert.equal("", Theme.get_language_from_path("Makefile"))
         end)
     end)
+
+    describe("get_subagent_hl_group", function()
+        local palette = {
+            Theme.HL_GROUPS.SUBAGENT_1,
+            Theme.HL_GROUPS.SUBAGENT_2,
+            Theme.HL_GROUPS.SUBAGENT_3,
+            Theme.HL_GROUPS.SUBAGENT_4,
+            Theme.HL_GROUPS.SUBAGENT_5,
+            Theme.HL_GROUPS.SUBAGENT_6,
+            Theme.HL_GROUPS.SUBAGENT_7,
+            Theme.HL_GROUPS.SUBAGENT_8,
+        }
+
+        it("gives an agent type the group its digest picks", function()
+            assert.equal(
+                Theme.HL_GROUPS.SUBAGENT_4,
+                Theme.get_subagent_hl_group("general-purpose")
+            )
+            assert.equal(
+                Theme.HL_GROUPS.SUBAGENT_6,
+                Theme.get_subagent_hl_group("Explore")
+            )
+            assert.equal(
+                Theme.HL_GROUPS.SUBAGENT_7,
+                Theme.get_subagent_hl_group("Plan")
+            )
+        end)
+
+        it("spreads agent types across the palette", function()
+            local used = {}
+            for i = 1, 64 do
+                local group = Theme.get_subagent_hl_group("agent-" .. i)
+                assert.is_true(vim.tbl_contains(palette, group))
+                used[group] = true
+            end
+
+            assert.equal(#palette, vim.tbl_count(used))
+        end)
+
+        it("defines every palette group with a foreground", function()
+            Theme.setup()
+
+            for _, group in ipairs(palette) do
+                local hl = vim.api.nvim_get_hl(0, { name = group })
+                assert.is_not_nil(hl.fg)
+            end
+        end)
+    end)
 end)

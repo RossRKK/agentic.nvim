@@ -25,6 +25,15 @@ Theme.HL_GROUPS = {
     SPINNER_SEARCHING = "AgenticSpinnerSearching",
     SPINNER_BUSY = "AgenticSpinnerBusy",
     THINKING = "AgenticThinking",
+
+    SUBAGENT_1 = "AgenticSubagent1",
+    SUBAGENT_2 = "AgenticSubagent2",
+    SUBAGENT_3 = "AgenticSubagent3",
+    SUBAGENT_4 = "AgenticSubagent4",
+    SUBAGENT_5 = "AgenticSubagent5",
+    SUBAGENT_6 = "AgenticSubagent6",
+    SUBAGENT_7 = "AgenticSubagent7",
+    SUBAGENT_8 = "AgenticSubagent8",
 }
 
 local COLORS = {
@@ -41,6 +50,18 @@ local COLORS = {
     spinner_generating_fg = "#61afef",
     spinner_thinking_fg = "#c678dd",
     spinner_searching_fg = "#e5c07b",
+}
+
+-- Foregrounds readable on a dark background, one per sub-agent type bucket.
+local SUBAGENT_PALETTE = {
+    { Theme.HL_GROUPS.SUBAGENT_1, "#e06c75" },
+    { Theme.HL_GROUPS.SUBAGENT_2, "#e5c07b" },
+    { Theme.HL_GROUPS.SUBAGENT_3, "#98c379" },
+    { Theme.HL_GROUPS.SUBAGENT_4, "#56b6c2" },
+    { Theme.HL_GROUPS.SUBAGENT_5, "#61afef" },
+    { Theme.HL_GROUPS.SUBAGENT_6, "#c678dd" },
+    { Theme.HL_GROUPS.SUBAGENT_7, "#d19a66" },
+    { Theme.HL_GROUPS.SUBAGENT_8, "#ff87d7" },
 }
 
 --- A lang map of extension to language identifier for markdown code fences
@@ -107,6 +128,10 @@ function Theme.setup()
     }
     -- stylua: ignore end
 
+    for _, entry in ipairs(SUBAGENT_PALETTE) do
+        highlights[#highlights + 1] = { entry[1], { fg = entry[2] } }
+    end
+
     for _, hl in ipairs(highlights) do
         Theme._create_hl_if_not_exists(hl[1], hl[2])
     end
@@ -128,6 +153,16 @@ end
 --- @return string hl_group
 function Theme.get_status_hl_group(status)
     return status_hl[status] or "Comment"
+end
+
+--- The same agent type gets the same group in every session.
+--- @param agent_type string
+--- @return string hl_group
+function Theme.get_subagent_hl_group(agent_type)
+    -- The digest's tail keeps Claude Code's built-in general-purpose, Explore and Plan apart.
+    local bucket = tonumber(vim.fn.sha256(agent_type):sub(-8), 16)
+        % #SUBAGENT_PALETTE
+    return SUBAGENT_PALETTE[bucket + 1][1]
 end
 
 --- @param state agentic.Theme.SpinnerState
