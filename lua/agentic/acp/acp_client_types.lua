@@ -41,7 +41,7 @@
 --- @field child_session_id string
 --- @field parent_session_id string
 --- @field title? string
---- @field description? string
+--- @field agent_type? string
 --- @field capabilities? agentic.acp.SubagentCapabilities
 --- @field state? agentic.acp.SubagentWorkState
 

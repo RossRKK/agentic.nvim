@@ -2549,7 +2549,7 @@ describe("ACPClient", function()
                             child_session_id = "c1",
                             parent_session_id = "s1",
                             title = "Run sleep and cat notes",
-                            description = "general-purpose",
+                            agent_type = "general-purpose",
                             capabilities = { cancel = true },
                             state = { kind = "running" },
                         },

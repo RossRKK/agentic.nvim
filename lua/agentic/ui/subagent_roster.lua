@@ -14,7 +14,7 @@ SubagentRoster.__index = SubagentRoster
 
 --- @class agentic.ui.SubagentRoster.Child
 --- @field title? string
---- @field description? string
+--- @field agent_type? string
 --- @field state? agentic.ui.SubagentRoster.State
 --- @field cancellable boolean The child granted `cancel`, so `session/cancel` may name it
 
@@ -31,7 +31,7 @@ function SubagentRoster:apply(association, replaying)
         or { cancellable = false }
 
     child.title = association.title or child.title
-    child.description = association.description or child.description
+    child.agent_type = association.agent_type or child.agent_type
     if association.capabilities then
         child.cancellable = association.capabilities.cancel
     end

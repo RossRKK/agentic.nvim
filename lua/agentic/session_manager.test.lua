@@ -4007,7 +4007,7 @@ describe("agentic.SessionManager sub-agent footer", function()
                 child_session_id = "c1",
                 parent_session_id = "test-session",
                 title = "Run sleep and cat notes",
-                description = "general-purpose",
+                agent_type = "general-purpose",
                 capabilities = capabilities,
                 state = state,
             })

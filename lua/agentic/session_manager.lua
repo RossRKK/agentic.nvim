@@ -627,8 +627,7 @@ end
 --- @param replaying boolean
 function SessionManager:_on_subagent_update(association, replaying)
     local child = self.subagent_roster:apply(association, replaying)
-    -- Claude's ACP adapter sends the sub-agent's type as its description.
-    local agent_type = child.description
+    local agent_type = child.agent_type
 
     --- @type agentic.ui.MessageWriter.ToolCallBlock
     local block = {

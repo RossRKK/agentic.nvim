@@ -24,13 +24,21 @@ function M.parse(parent_session_id, update)
         child_session_id = update.sessionId,
         parent_session_id = parent_session_id,
         title = type(update.title) == "string" and update.title or nil,
-        description = type(update.description) == "string"
-                and update.description
-            or nil,
+        agent_type = M._parse_agent_type(update.description),
         capabilities = M._parse_capabilities(update.capabilities),
         state = M._parse_state(update.state),
     }
     return association
+end
+
+--- @param description any
+--- @return string|nil agent_type
+function M._parse_agent_type(description)
+    -- Claude's ACP adapter sends the sub-agent's type as its description.
+    if type(description) == "string" and description ~= "" then
+        return description
+    end
+    return nil
 end
 
 --- The set is replaced whole, and an omitted or null `cancel` withholds it.
