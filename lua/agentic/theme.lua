@@ -55,7 +55,7 @@ local COLORS = {
 }
 
 -- stylua: ignore start
--- Foregrounds readable on a dark background; the hash picks by position.
+-- Readable on a dark background; reordering recolours every agent type.
 --- @type { color: agentic.Theme.SubagentColor, hl_group: string, fg: string }[]
 local SUBAGENT_PALETTE = {
     { color = "red",    hl_group = Theme.HL_GROUPS.SUBAGENT_RED,    fg = "#e06c75" },
@@ -160,7 +160,7 @@ function Theme.get_status_hl_group(status)
     return status_hl[status] or "Comment"
 end
 
---- The group of `color`, or with none the one the agent type hashes to, the same in every session.
+--- `color`'s group, else one hashed from the agent type that is stable across sessions.
 --- @param agent_type string
 --- @param color agentic.Theme.SubagentColor|nil
 --- @return string hl_group
@@ -171,7 +171,7 @@ function Theme.get_subagent_hl_group(agent_type, color)
         end
     end
 
-    -- The digest's tail keeps Claude Code's built-in general-purpose, Explore and Plan apart.
+    -- The tail, unlike the head, gives general-purpose, Explore and Plan distinct colours.
     local bucket = tonumber(vim.fn.sha256(agent_type):sub(-8), 16)
         % #SUBAGENT_PALETTE
     return SUBAGENT_PALETTE[bucket + 1].hl_group

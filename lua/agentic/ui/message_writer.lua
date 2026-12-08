@@ -25,7 +25,7 @@ local PERMISSION_OPTION_LABELS = {
 -- The shortest fence written: longer than the ``` a reply's own code blocks use.
 local MIN_FENCE_LENGTH = 5
 
--- Shows a pinned block's accent beside its status-coloured header.
+-- The header is already status-coloured, so the border colour needs its own glyph.
 local FOOTER_BORDER_MARKER = "▌"
 
 -- Kinds whose body is an agent's own reply, markdown meant to render; every other body is literal output.
@@ -61,7 +61,7 @@ local MARKDOWN_BODY_KINDS = { think = true, SubAgent = true }
 --- @field argument? string
 --- @field file_path? string
 --- @field extmark_id? integer Range extmark spanning the block
---- @field border_hl_group? string Border group in place of the fence's
+--- @field border_hl_group? string Colours the border and footer marker in place of the fence group
 --- @field status? agentic.acp.ToolCallStatus
 --- @field body? string[]
 --- @field diff? agentic.ui.MessageWriter.ToolCallDiff
@@ -719,7 +719,7 @@ function MessageWriter:_set_block_extmark(tool_call_block, start_row, end_row)
             end_row = end_row,
             right_gravity = false,
             end_right_gravity = true,
-            -- The statuscolumn reads the border's group off the range it already looks up.
+            -- Riding on the range extmark keeps the border lookup stateless.
             number_hl_group = tool_call_block.border_hl_group,
         }
     )

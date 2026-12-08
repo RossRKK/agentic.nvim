@@ -717,7 +717,6 @@ function SessionManager:_agent_name()
     return name
 end
 
---- The colour `Config.subagent_color` gives a sub-agent type, or nil when it names none.
 --- @param agent_type string
 --- @return agentic.Theme.SubagentColor|nil color
 function SessionManager:_subagent_color(agent_type)

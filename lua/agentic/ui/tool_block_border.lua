@@ -50,6 +50,7 @@ function ToolBlockBorder.glyph_for_line(bufnr, row, virtnum)
     return ToolBlockBorder._glyph_in_range(range, row, virtnum), hl_group
 end
 
+--- The glyph for a screen line inside `range`: a corner on its first and last rows, else a bar.
 --- @param range agentic.ui.ToolCallBlocks.Range
 --- @param row integer
 --- @param virtnum integer
