@@ -55,19 +55,23 @@ local COLORS = {
 }
 
 -- stylua: ignore start
--- Readable on a dark background; reordering recolours every agent type.
---- @type { color: agentic.Theme.SubagentColor, hl_group: string, fg: string }[]
+--- @type table<agentic.Theme.SubagentColor, { hl_group: string, fg: string }>
 local SUBAGENT_PALETTE = {
-    { color = "red",    hl_group = Theme.HL_GROUPS.SUBAGENT_RED,    fg = "#e06c75" },
-    { color = "yellow", hl_group = Theme.HL_GROUPS.SUBAGENT_YELLOW, fg = "#e5c07b" },
-    { color = "green",  hl_group = Theme.HL_GROUPS.SUBAGENT_GREEN,  fg = "#98c379" },
-    { color = "cyan",   hl_group = Theme.HL_GROUPS.SUBAGENT_CYAN,   fg = "#56b6c2" },
-    { color = "blue",   hl_group = Theme.HL_GROUPS.SUBAGENT_BLUE,   fg = "#61afef" },
-    { color = "purple", hl_group = Theme.HL_GROUPS.SUBAGENT_PURPLE, fg = "#c678dd" },
-    { color = "orange", hl_group = Theme.HL_GROUPS.SUBAGENT_ORANGE, fg = "#d19a66" },
-    { color = "pink",   hl_group = Theme.HL_GROUPS.SUBAGENT_PINK,   fg = "#ff87d7" },
+    red    = { hl_group = Theme.HL_GROUPS.SUBAGENT_RED,    fg = "#e06c75" },
+    yellow = { hl_group = Theme.HL_GROUPS.SUBAGENT_YELLOW, fg = "#e5c07b" },
+    green  = { hl_group = Theme.HL_GROUPS.SUBAGENT_GREEN,  fg = "#98c379" },
+    cyan   = { hl_group = Theme.HL_GROUPS.SUBAGENT_CYAN,   fg = "#56b6c2" },
+    blue   = { hl_group = Theme.HL_GROUPS.SUBAGENT_BLUE,   fg = "#61afef" },
+    purple = { hl_group = Theme.HL_GROUPS.SUBAGENT_PURPLE, fg = "#c678dd" },
+    orange = { hl_group = Theme.HL_GROUPS.SUBAGENT_ORANGE, fg = "#d19a66" },
+    pink   = { hl_group = Theme.HL_GROUPS.SUBAGENT_PINK,   fg = "#ff87d7" },
 }
 -- stylua: ignore end
+
+-- Readable on a dark background; reordering recolours every agent type.
+--- @type agentic.Theme.SubagentColor[]
+local SUBAGENT_HASH_ORDER =
+    { "red", "yellow", "green", "cyan", "blue", "purple", "orange", "pink" }
 
 --- A lang map of extension to language identifier for markdown code fences
 --- Keep only possible unknown mappings
@@ -133,7 +137,7 @@ function Theme.setup()
     }
     -- stylua: ignore end
 
-    for _, entry in ipairs(SUBAGENT_PALETTE) do
+    for _, entry in pairs(SUBAGENT_PALETTE) do
         highlights[#highlights + 1] = { entry.hl_group, { fg = entry.fg } }
     end
 
@@ -165,25 +169,21 @@ end
 --- @param color agentic.Theme.SubagentColor|nil
 --- @return string hl_group
 function Theme.get_subagent_hl_group(agent_type, color)
-    for _, entry in ipairs(SUBAGENT_PALETTE) do
-        if entry.color == color then
-            return entry.hl_group
-        end
+    if color then
+        return SUBAGENT_PALETTE[color].hl_group
     end
 
     -- The tail, unlike the head, gives general-purpose, Explore and Plan distinct colours.
     local bucket = tonumber(vim.fn.sha256(agent_type):sub(-8), 16)
-        % #SUBAGENT_PALETTE
-    return SUBAGENT_PALETTE[bucket + 1].hl_group
+        % #SUBAGENT_HASH_ORDER
+    return SUBAGENT_PALETTE[SUBAGENT_HASH_ORDER[bucket + 1]].hl_group
 end
 
 --- @param value any
 --- @return agentic.Theme.SubagentColor|nil color nil unless `value` names a palette colour
 function Theme.parse_subagent_color(value)
-    for _, entry in ipairs(SUBAGENT_PALETTE) do
-        if entry.color == value then
-            return entry.color
-        end
+    if type(value) == "string" and SUBAGENT_PALETTE[value] then
+        return value
     end
     return nil
 end
