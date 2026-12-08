@@ -25,6 +25,9 @@ local PERMISSION_OPTION_LABELS = {
 -- The shortest fence written: longer than the ``` a reply's own code blocks use.
 local MIN_FENCE_LENGTH = 5
 
+-- Shows a pinned block's accent beside its status-coloured header.
+local FOOTER_ACCENT_MARKER = "▌"
+
 -- Kinds whose body is an agent's own reply, markdown meant to render; every other body is literal output.
 local MARKDOWN_BODY_KINDS = { think = true, SubAgent = true }
 
@@ -798,12 +801,17 @@ function MessageWriter:list_headers(tool_call_ids)
     end)
 
     return vim.tbl_map(function(entry)
-        return {
-            {
-                self:_build_header_line(entry.block, 0),
-                Theme.get_status_hl_group(entry.block.status),
-            },
+        --- @type agentic.ui.StatusAnimation.VirtLine
+        local line = {}
+        local accent = entry.block.accent_hl_group
+        if accent then
+            line[#line + 1] = { FOOTER_ACCENT_MARKER, accent }
+        end
+        line[#line + 1] = {
+            self:_build_header_line(entry.block, 0),
+            Theme.get_status_hl_group(entry.block.status),
         }
+        return line
     end, listed)
 end
 

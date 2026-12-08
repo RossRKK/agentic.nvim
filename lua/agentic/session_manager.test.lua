@@ -4065,6 +4065,26 @@ describe("agentic.SessionManager sub-agent footer", function()
             )
         end)
 
+        it("marks a pinned sub-agent with its agent type's colour", function()
+            local handlers = handlers_for(false)
+
+            associate(handlers, { kind = "running" })
+
+            local marks = vim.api.nvim_buf_get_extmarks(
+                session.widget.buf_nrs.chat,
+                NS_ANIMATION,
+                0,
+                -1,
+                { details = true }
+            )
+            local virt_lines = marks[1][4].virt_lines or {}
+            local pinned = virt_lines[#virt_lines]
+            assert.equal(
+                { "▌", Theme.get_subagent_hl_group("general-purpose") },
+                pinned[1]
+            )
+        end)
+
         it("pins a running sub-agent after its parent's turn ends", function()
             local handlers = handlers_for(false)
             assert.is_false(session.is_generating)
