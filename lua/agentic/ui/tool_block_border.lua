@@ -31,6 +31,27 @@ local function statuscolumn_bufnr()
     return nil
 end
 
+--- The glyph for a screen line inside `range`: a corner on its first and last rows, else a bar.
+--- @param range agentic.ui.ToolCallBlocks.Range
+--- @param row integer
+--- @param virtnum integer
+--- @return string glyph
+local function glyph_in_range(range, row, virtnum)
+    if virtnum > 0 then
+        return GLYPHS.VERTICAL
+    end
+
+    if row == range.start_row then
+        return GLYPHS.TOP_LEFT
+    end
+
+    if row == range.end_row then
+        return GLYPHS.BOTTOM_LEFT
+    end
+
+    return GLYPHS.VERTICAL
+end
+
 --- @param bufnr integer
 --- @param row integer
 --- @param virtnum integer
@@ -47,28 +68,7 @@ function ToolBlockBorder.glyph_for_line(bufnr, row, virtnum)
     end
 
     local hl_group = range.border_hl_group or Theme.HL_GROUPS.CODE_BLOCK_FENCE
-    return ToolBlockBorder._glyph_in_range(range, row, virtnum), hl_group
-end
-
---- The glyph for a screen line inside `range`: a corner on its first and last rows, else a bar.
---- @param range agentic.ui.ToolCallBlocks.Range
---- @param row integer
---- @param virtnum integer
---- @return string glyph
-function ToolBlockBorder._glyph_in_range(range, row, virtnum)
-    if virtnum > 0 then
-        return GLYPHS.VERTICAL
-    end
-
-    if row == range.start_row then
-        return GLYPHS.TOP_LEFT
-    end
-
-    if row == range.end_row then
-        return GLYPHS.BOTTOM_LEFT
-    end
-
-    return GLYPHS.VERTICAL
+    return glyph_in_range(range, row, virtnum), hl_group
 end
 
 --- @return string text
