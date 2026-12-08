@@ -1,7 +1,7 @@
 # 0002. Tool-call border rendering
 
 - Status: accepted
-- Last updated: 2026-04-30
+- Last updated: 2026-12-08
 - Related: PR #215, issue #196, issue #211, neovim/neovim#35341
 
 ## Context
@@ -25,6 +25,9 @@ lives in `glyph_for_line`, range lookup in `block_range_at_row`
   reopens, see `lua/agentic/ui/AGENTS.md` Traps).
 - Window-local. No interference with user statuscolumn plugins.
 - No cache. Stateless. Write cost zero.
+- A block's own border group rides on its range extmark as `number_hl_group`
+  (sub-agent blocks set it from their agent type). The lookup that finds the
+  range returns it, so the border stays stateless.
 
 ## Consequences
 
@@ -32,8 +35,8 @@ lives in `glyph_for_line`, range lookup in `block_range_at_row`
   visible lines, not buffer size. No cache, no per-line state.
 - User `chat.win_opts.statuscolumn`/`winhighlight` wins via `tbl_deep_extend`.
 - Gutter blending lives in `WidgetLayout.CHAT_GUTTER_WINHIGHLIGHT` (column
-  groups → `Normal`). Glyph color is `Theme.HL_GROUPS.CODE_BLOCK_FENCE` — that's
-  the group users override.
+  groups → `Normal`). Glyph color is the block's `number_hl_group`, else
+  `Theme.HL_GROUPS.CODE_BLOCK_FENCE` — those are the groups users override.
 - 1-cell glyph width.
 
 ## Rejected / superseded alternatives
@@ -55,3 +58,4 @@ lives in `glyph_for_line`, range lookup in `block_range_at_row`
 | 2025-11-13 | Initial: per-line virt_text extmarks, `overlay`.             |
 | 2025-11-13 | Switch to `inline` to drop hardcoded buffer padding.         |
 | 2026-04-30 | Replace per-line extmarks with `'statuscolumn'` + range ext. |
+| 2026-12-08 | Per-block border group carried on the range extmark.         |
