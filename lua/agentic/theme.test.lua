@@ -24,27 +24,27 @@ describe("agentic.theme", function()
 
     describe("get_subagent_hl_group", function()
         local palette = {
-            Theme.HL_GROUPS.SUBAGENT_1,
-            Theme.HL_GROUPS.SUBAGENT_2,
-            Theme.HL_GROUPS.SUBAGENT_3,
-            Theme.HL_GROUPS.SUBAGENT_4,
-            Theme.HL_GROUPS.SUBAGENT_5,
-            Theme.HL_GROUPS.SUBAGENT_6,
-            Theme.HL_GROUPS.SUBAGENT_7,
-            Theme.HL_GROUPS.SUBAGENT_8,
+            Theme.HL_GROUPS.SUBAGENT_RED,
+            Theme.HL_GROUPS.SUBAGENT_YELLOW,
+            Theme.HL_GROUPS.SUBAGENT_GREEN,
+            Theme.HL_GROUPS.SUBAGENT_CYAN,
+            Theme.HL_GROUPS.SUBAGENT_BLUE,
+            Theme.HL_GROUPS.SUBAGENT_PURPLE,
+            Theme.HL_GROUPS.SUBAGENT_ORANGE,
+            Theme.HL_GROUPS.SUBAGENT_PINK,
         }
 
         it("gives an agent type the group its digest picks", function()
             assert.equal(
-                Theme.HL_GROUPS.SUBAGENT_4,
+                Theme.HL_GROUPS.SUBAGENT_CYAN,
                 Theme.get_subagent_hl_group("general-purpose")
             )
             assert.equal(
-                Theme.HL_GROUPS.SUBAGENT_6,
+                Theme.HL_GROUPS.SUBAGENT_PURPLE,
                 Theme.get_subagent_hl_group("Explore")
             )
             assert.equal(
-                Theme.HL_GROUPS.SUBAGENT_7,
+                Theme.HL_GROUPS.SUBAGENT_ORANGE,
                 Theme.get_subagent_hl_group("Plan")
             )
         end)

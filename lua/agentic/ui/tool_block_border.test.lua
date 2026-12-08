@@ -92,15 +92,15 @@ describe("agentic.ui.ToolBlockBorder", function()
     end)
 
     it("draws a block's whole border in its accent group", function()
-        add_block(1, 5, Theme.HL_GROUPS.SUBAGENT_3)
+        add_block(1, 5, Theme.HL_GROUPS.SUBAGENT_GREEN)
 
-        assert.equal(Theme.HL_GROUPS.SUBAGENT_3, hl_group_at(1, 0))
-        assert.equal(Theme.HL_GROUPS.SUBAGENT_3, hl_group_at(3, 1))
-        assert.equal(Theme.HL_GROUPS.SUBAGENT_3, hl_group_at(5, 0))
+        assert.equal(Theme.HL_GROUPS.SUBAGENT_GREEN, hl_group_at(1, 0))
+        assert.equal(Theme.HL_GROUPS.SUBAGENT_GREEN, hl_group_at(3, 1))
+        assert.equal(Theme.HL_GROUPS.SUBAGENT_GREEN, hl_group_at(5, 0))
     end)
 
     it("draws a block without an accent in the fence group", function()
-        add_block(1, 5, Theme.HL_GROUPS.SUBAGENT_3)
+        add_block(1, 5, Theme.HL_GROUPS.SUBAGENT_GREEN)
         add_block(7, 9)
 
         assert.equal(Theme.HL_GROUPS.CODE_BLOCK_FENCE, hl_group_at(7, 0))

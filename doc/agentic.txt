@@ -1012,7 +1012,7 @@ loads, that definition is preserved.
   `AgenticCodeBlockFence`    Tool call left border      Links to Directory
   `AgenticTitle`             Window titles              bg=#2787b0 fg=#000000
   `AgenticThinking`          Thinking block text        Links to Comment
-  `AgenticSubagent1`..`8`    Sub-agent border, by type  fg from a palette
+  `AgenticSubagent<Colour>`  Sub-agent border, by type  fg per colour
 
 Spinner highlight groups (not user-overridable in config, but
 can be set via |nvim_set_hl()|):

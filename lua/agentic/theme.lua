@@ -26,14 +26,14 @@ Theme.HL_GROUPS = {
     SPINNER_BUSY = "AgenticSpinnerBusy",
     THINKING = "AgenticThinking",
 
-    SUBAGENT_1 = "AgenticSubagent1",
-    SUBAGENT_2 = "AgenticSubagent2",
-    SUBAGENT_3 = "AgenticSubagent3",
-    SUBAGENT_4 = "AgenticSubagent4",
-    SUBAGENT_5 = "AgenticSubagent5",
-    SUBAGENT_6 = "AgenticSubagent6",
-    SUBAGENT_7 = "AgenticSubagent7",
-    SUBAGENT_8 = "AgenticSubagent8",
+    SUBAGENT_RED = "AgenticSubagentRed",
+    SUBAGENT_YELLOW = "AgenticSubagentYellow",
+    SUBAGENT_GREEN = "AgenticSubagentGreen",
+    SUBAGENT_CYAN = "AgenticSubagentCyan",
+    SUBAGENT_BLUE = "AgenticSubagentBlue",
+    SUBAGENT_PURPLE = "AgenticSubagentPurple",
+    SUBAGENT_ORANGE = "AgenticSubagentOrange",
+    SUBAGENT_PINK = "AgenticSubagentPink",
 }
 
 local COLORS = {
@@ -54,14 +54,14 @@ local COLORS = {
 
 -- Foregrounds readable on a dark background, one per sub-agent type bucket.
 local SUBAGENT_PALETTE = {
-    { Theme.HL_GROUPS.SUBAGENT_1, "#e06c75" },
-    { Theme.HL_GROUPS.SUBAGENT_2, "#e5c07b" },
-    { Theme.HL_GROUPS.SUBAGENT_3, "#98c379" },
-    { Theme.HL_GROUPS.SUBAGENT_4, "#56b6c2" },
-    { Theme.HL_GROUPS.SUBAGENT_5, "#61afef" },
-    { Theme.HL_GROUPS.SUBAGENT_6, "#c678dd" },
-    { Theme.HL_GROUPS.SUBAGENT_7, "#d19a66" },
-    { Theme.HL_GROUPS.SUBAGENT_8, "#ff87d7" },
+    { Theme.HL_GROUPS.SUBAGENT_RED, "#e06c75" },
+    { Theme.HL_GROUPS.SUBAGENT_YELLOW, "#e5c07b" },
+    { Theme.HL_GROUPS.SUBAGENT_GREEN, "#98c379" },
+    { Theme.HL_GROUPS.SUBAGENT_CYAN, "#56b6c2" },
+    { Theme.HL_GROUPS.SUBAGENT_BLUE, "#61afef" },
+    { Theme.HL_GROUPS.SUBAGENT_PURPLE, "#c678dd" },
+    { Theme.HL_GROUPS.SUBAGENT_ORANGE, "#d19a66" },
+    { Theme.HL_GROUPS.SUBAGENT_PINK, "#ff87d7" },
 }
 
 --- A lang map of extension to language identifier for markdown code fences

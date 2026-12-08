@@ -1264,7 +1264,7 @@ colorscheme.
 | `AgenticCodeBlockFence`           | The left border decoration on tool calls | Links to `Directory`                |
 | `AgenticTitle`                    | Window titles in sidebar                 | `bg=#2787b0, fg=#000000, bold=true` |
 | `AgenticThinking`                 | Thinking block text in chat buffer       | Links to `Comment`                  |
-| `AgenticSubagent1`..`8`           | Sub-agent border and footer, by type     | `fg` from an 8-colour palette       |
+| `AgenticSubagent<Colour>`         | Sub-agent border and footer, by type     | `fg`, one per colour name           |
 
 If any of these highlight exists, Agentic will use it instead of creating new
 ones.
