@@ -32,8 +32,8 @@ describe("agentic.ui.ToolBlockBorder", function()
 
     --- @param start_row integer
     --- @param end_row integer
-    --- @param accent_hl_group string|nil
-    local function add_block(start_row, end_row, accent_hl_group)
+    --- @param border_hl_group string|nil
+    local function add_block(start_row, end_row, border_hl_group)
         vim.api.nvim_buf_set_extmark(
             bufnr,
             ToolCallBlocks.NS_TOOL_BLOCKS,
@@ -42,7 +42,7 @@ describe("agentic.ui.ToolBlockBorder", function()
             {
                 end_row = end_row,
                 right_gravity = false,
-                number_hl_group = accent_hl_group,
+                number_hl_group = border_hl_group,
             }
         )
     end
@@ -91,7 +91,7 @@ describe("agentic.ui.ToolBlockBorder", function()
         assert.equal("╰", ToolBlockBorder.glyph_for_line(bufnr, 9, 0))
     end)
 
-    it("draws a block's whole border in its accent group", function()
+    it("draws a block's whole border in its own border group", function()
         add_block(1, 5, Theme.HL_GROUPS.SUBAGENT_GREEN)
 
         assert.equal(Theme.HL_GROUPS.SUBAGENT_GREEN, hl_group_at(1, 0))
@@ -99,11 +99,14 @@ describe("agentic.ui.ToolBlockBorder", function()
         assert.equal(Theme.HL_GROUPS.SUBAGENT_GREEN, hl_group_at(5, 0))
     end)
 
-    it("draws a block without an accent in the fence group", function()
-        add_block(1, 5, Theme.HL_GROUPS.SUBAGENT_GREEN)
-        add_block(7, 9)
+    it(
+        "draws a block without its own border group in the fence group",
+        function()
+            add_block(1, 5, Theme.HL_GROUPS.SUBAGENT_GREEN)
+            add_block(7, 9)
 
-        assert.equal(Theme.HL_GROUPS.CODE_BLOCK_FENCE, hl_group_at(7, 0))
-        assert.equal(Theme.HL_GROUPS.CODE_BLOCK_FENCE, hl_group_at(9, 0))
-    end)
+            assert.equal(Theme.HL_GROUPS.CODE_BLOCK_FENCE, hl_group_at(7, 0))
+            assert.equal(Theme.HL_GROUPS.CODE_BLOCK_FENCE, hl_group_at(9, 0))
+        end
+    )
 end)

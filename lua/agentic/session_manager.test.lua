@@ -4079,39 +4079,39 @@ describe("agentic.SessionManager sub-agent footer", function()
 
             local HASHED = Theme.get_subagent_hl_group("general-purpose")
 
-            --- @type { name: string, color: function, expected: string }[]
+            --- @type { name: string, subagent_color: function, expected: string }[]
             local CASES = {
                 {
                     name = "uses the colour it names for the agent type",
-                    color = function(agent_type)
+                    subagent_color = function(agent_type)
                         return agent_type == "general-purpose" and "pink" or nil
                     end,
                     expected = Theme.HL_GROUPS.SUBAGENT_PINK,
                 },
                 {
                     name = "falls back to the hash when it returns nil",
-                    color = function()
+                    subagent_color = function()
                         return nil
                     end,
                     expected = HASHED,
                 },
                 {
                     name = "falls back to the hash for an unknown colour",
-                    color = function()
+                    subagent_color = function()
                         return "magenta"
                     end,
                     expected = HASHED,
                 },
                 {
                     name = "falls back to the hash for a non-string",
-                    color = function()
+                    subagent_color = function()
                         return 3
                     end,
                     expected = HASHED,
                 },
                 {
                     name = "falls back to the hash when it errors",
-                    color = function()
+                    subagent_color = function()
                         error("no frontmatter")
                     end,
                     expected = HASHED,
@@ -4120,7 +4120,7 @@ describe("agentic.SessionManager sub-agent footer", function()
 
             for _, case in ipairs(CASES) do
                 it(case.name, function()
-                    Config.subagent_color = case.color
+                    Config.subagent_color = case.subagent_color
 
                     associate(handlers_for(false), { kind = "running" })
 

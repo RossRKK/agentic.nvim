@@ -12,7 +12,7 @@ ToolCallBlocks.HEADER_HEIGHT = 2
 --- @class agentic.ui.ToolCallBlocks.Range
 --- @field start_row integer
 --- @field end_row integer
---- @field accent_hl_group? string The block's own border group, carried on its range extmark as `number_hl_group`
+--- @field border_hl_group? string The block's own border group, carried on its range extmark as `number_hl_group`
 
 --- @param bufnr integer
 --- @param row integer
@@ -52,7 +52,7 @@ function ToolCallBlocks.block_range_at_row(bufnr, row)
     local range = {
         start_row = start_row,
         end_row = end_row,
-        accent_hl_group = details.number_hl_group,
+        border_hl_group = details.number_hl_group,
     }
     return range
 end

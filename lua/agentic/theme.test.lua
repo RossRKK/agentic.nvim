@@ -34,7 +34,7 @@ describe("agentic.theme", function()
             Theme.HL_GROUPS.SUBAGENT_PINK,
         }
 
-        it("gives an agent type the group its digest picks", function()
+        it("gives an agent type the group its sha256 hash picks", function()
             assert.equal(
                 Theme.HL_GROUPS.SUBAGENT_CYAN,
                 Theme.get_subagent_hl_group("general-purpose")

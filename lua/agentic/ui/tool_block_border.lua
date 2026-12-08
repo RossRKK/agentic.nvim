@@ -46,7 +46,7 @@ function ToolBlockBorder.glyph_for_line(bufnr, row, virtnum)
         return BLANK, nil
     end
 
-    local hl_group = range.accent_hl_group or Theme.HL_GROUPS.CODE_BLOCK_FENCE
+    local hl_group = range.border_hl_group or Theme.HL_GROUPS.CODE_BLOCK_FENCE
     return ToolBlockBorder._glyph_in_range(range, row, virtnum), hl_group
 end
 

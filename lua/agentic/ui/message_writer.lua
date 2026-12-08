@@ -26,7 +26,7 @@ local PERMISSION_OPTION_LABELS = {
 local MIN_FENCE_LENGTH = 5
 
 -- Shows a pinned block's accent beside its status-coloured header.
-local FOOTER_ACCENT_MARKER = "▌"
+local FOOTER_BORDER_MARKER = "▌"
 
 -- Kinds whose body is an agent's own reply, markdown meant to render; every other body is literal output.
 local MARKDOWN_BODY_KINDS = { think = true, SubAgent = true }
@@ -61,7 +61,7 @@ local MARKDOWN_BODY_KINDS = { think = true, SubAgent = true }
 --- @field argument? string
 --- @field file_path? string
 --- @field extmark_id? integer Range extmark spanning the block
---- @field accent_hl_group? string Border group in place of the fence's
+--- @field border_hl_group? string Border group in place of the fence's
 --- @field status? agentic.acp.ToolCallStatus
 --- @field body? string[]
 --- @field diff? agentic.ui.MessageWriter.ToolCallDiff
@@ -720,7 +720,7 @@ function MessageWriter:_set_block_extmark(tool_call_block, start_row, end_row)
             right_gravity = false,
             end_right_gravity = true,
             -- The statuscolumn reads the border's group off the range it already looks up.
-            number_hl_group = tool_call_block.accent_hl_group,
+            number_hl_group = tool_call_block.border_hl_group,
         }
     )
 end
@@ -803,9 +803,9 @@ function MessageWriter:list_headers(tool_call_ids)
     return vim.tbl_map(function(entry)
         --- @type agentic.ui.StatusAnimation.VirtLine
         local line = {}
-        local accent = entry.block.accent_hl_group
-        if accent then
-            line[#line + 1] = { FOOTER_ACCENT_MARKER, accent }
+        local border_hl_group = entry.block.border_hl_group
+        if border_hl_group then
+            line[#line + 1] = { FOOTER_BORDER_MARKER, border_hl_group }
         end
         line[#line + 1] = {
             self:_build_header_line(entry.block, 0),
