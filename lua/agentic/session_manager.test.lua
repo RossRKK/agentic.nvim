@@ -4052,6 +4052,26 @@ describe("agentic.SessionManager sub-agent footer", function()
             assert.equal(expected, child_border_hl_group())
         end)
 
+        it(
+            "leaves the line numbers in a sub-agent's block uncoloured",
+            function()
+                associate(handlers_for(false), { kind = "running" })
+
+                local block = session.message_writer.tool_call_blocks.c1
+                local pos = vim.api.nvim_buf_get_extmark_by_id(
+                    session.widget.buf_nrs.chat,
+                    ToolCallBlocks.NS_TOOL_BLOCKS,
+                    block.extmark_id,
+                    { details = true }
+                )
+                assert.equal(
+                    Theme.get_subagent_hl_group("general-purpose"),
+                    child_border_hl_group()
+                )
+                assert.is_nil(pos[3].number_hl_group)
+            end
+        )
+
         it("draws a sub-agent without a type in the fence colour", function()
             handlers_for(false).on_subagent_update({
                 child_session_id = "c1",

@@ -34,7 +34,7 @@ describe("agentic.ui.ToolBlockBorder", function()
     --- @param end_row integer
     --- @param border_hl_group string|nil
     local function add_block(start_row, end_row, border_hl_group)
-        vim.api.nvim_buf_set_extmark(
+        local extmark_id = vim.api.nvim_buf_set_extmark(
             bufnr,
             ToolCallBlocks.NS_TOOL_BLOCKS,
             start_row,
@@ -42,9 +42,15 @@ describe("agentic.ui.ToolBlockBorder", function()
             {
                 end_row = end_row,
                 right_gravity = false,
-                number_hl_group = border_hl_group,
             }
         )
+        if border_hl_group then
+            ToolCallBlocks.set_border_hl_group(
+                bufnr,
+                extmark_id,
+                border_hl_group
+            )
+        end
     end
 
     --- @param row integer

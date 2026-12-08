@@ -9,10 +9,13 @@ ToolCallBlocks.NS_TOOL_BLOCKS =
 --- Kept in sync with `MessageWriter:_prepare_block_lines`.
 ToolCallBlocks.HEADER_HEIGHT = 2
 
+-- A buffer variable dies with the chat buffer and leaves the extmark nothing that renders.
+local BORDER_HL_GROUPS_VAR = "agentic_tool_block_border_hl_groups"
+
 --- @class agentic.ui.ToolCallBlocks.Range
 --- @field start_row integer
 --- @field end_row integer
---- @field border_hl_group? string The block's own border group, carried on its range extmark as `number_hl_group`
+--- @field border_hl_group? string The block's own border group, nil for the default
 
 --- @param bufnr integer
 --- @param row integer
@@ -52,9 +55,34 @@ function ToolCallBlocks.block_range_at_row(bufnr, row)
     local range = {
         start_row = start_row,
         end_row = end_row,
-        border_hl_group = details.number_hl_group,
+        border_hl_group = ToolCallBlocks._get_border_hl_group(
+            bufnr,
+            extmark[1]
+        ),
     }
     return range
+end
+
+--- @param bufnr integer
+--- @param extmark_id integer The block's range extmark
+--- @param hl_group string
+function ToolCallBlocks.set_border_hl_group(bufnr, extmark_id, hl_group)
+    local groups = vim.b[bufnr][BORDER_HL_GROUPS_VAR] or {}
+    groups[tostring(extmark_id)] = hl_group
+    vim.b[bufnr][BORDER_HL_GROUPS_VAR] = groups
+end
+
+--- @param bufnr integer
+function ToolCallBlocks.clear_border_hl_groups(bufnr)
+    vim.b[bufnr][BORDER_HL_GROUPS_VAR] = nil
+end
+
+--- @param bufnr integer
+--- @param extmark_id integer
+--- @return string|nil hl_group
+function ToolCallBlocks._get_border_hl_group(bufnr, extmark_id)
+    local groups = vim.b[bufnr][BORDER_HL_GROUPS_VAR]
+    return groups and groups[tostring(extmark_id)]
 end
 
 --- @param bufnr integer

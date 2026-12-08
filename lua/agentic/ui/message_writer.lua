@@ -132,6 +132,7 @@ function MessageWriter:clear()
         }) do
             vim.api.nvim_buf_clear_namespace(bufnr, ns, 0, -1)
         end
+        ToolCallBlocks.clear_border_hl_groups(bufnr)
         vim.api.nvim_buf_set_lines(bufnr, 0, -1, false, {})
     end)
     self.tool_call_blocks = {}
@@ -703,26 +704,27 @@ function MessageWriter:update_tool_call_block(tool_call_block)
     self:_apply_scroll(self.bufnr)
 end
 
---- Places or moves the block's range extmark.
+--- Places or moves the block's range extmark, recording its border group against it.
 --- @param tool_call_block agentic.ui.MessageWriter.ToolCallBlock
 --- @param start_row integer
 --- @param end_row integer
 --- @return integer extmark_id
 function MessageWriter:_set_block_extmark(tool_call_block, start_row, end_row)
-    return vim.api.nvim_buf_set_extmark(
-        self.bufnr,
-        NS_TOOL_BLOCKS,
-        start_row,
-        0,
-        {
+    local extmark_id =
+        vim.api.nvim_buf_set_extmark(self.bufnr, NS_TOOL_BLOCKS, start_row, 0, {
             id = tool_call_block.extmark_id,
             end_row = end_row,
             right_gravity = false,
             end_right_gravity = true,
-            -- Riding on the range extmark keeps the border lookup stateless.
-            number_hl_group = tool_call_block.border_hl_group,
-        }
-    )
+        })
+    if tool_call_block.border_hl_group then
+        ToolCallBlocks.set_border_hl_group(
+            self.bufnr,
+            extmark_id,
+            tool_call_block.border_hl_group
+        )
+    end
+    return extmark_id
 end
 
 --- Build the header line string for a tool call block
