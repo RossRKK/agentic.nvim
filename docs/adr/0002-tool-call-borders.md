@@ -37,8 +37,9 @@ lives in `glyph_for_line`, range lookup in `block_range_at_row`
   visible lines, not buffer size. No cache, no per-line state.
 - User `chat.win_opts.statuscolumn`/`winhighlight` wins via `tbl_deep_extend`.
 - Gutter blending lives in `WidgetLayout.CHAT_GUTTER_WINHIGHLIGHT` (column
-  groups → `Normal`). Glyph color is the block's border group, else
-  `Theme.HL_GROUPS.CODE_BLOCK_FENCE` — those are the groups users override.
+  groups → `Normal`). Glyph color is a sub-agent block's
+  `AgenticSubagent<Colour>` group, else `AgenticCodeBlockFence`; users override
+  those groups.
 - 1-cell glyph width.
 
 ## Rejected / superseded alternatives
