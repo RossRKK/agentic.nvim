@@ -1,5 +1,6 @@
 --- @diagnostic disable: invisible
 local assert = require("tests.helpers.assert")
+local Theme = require("agentic.theme")
 local spy = require("tests.helpers.spy")
 local Config = require("agentic.config")
 local PermissionSection = require("tests.helpers.permission_section")
@@ -1441,7 +1442,6 @@ describe("agentic.ui.MessageWriter", function()
             function()
                 read_stub:returns({ "old line" })
 
-                local Theme = require("agentic.theme")
                 local lang = Theme.get_language_from_path("README.md")
                 local open_fence = string.rep("`", 5) .. lang
                 local close_fence = string.rep("`", 5)
@@ -1821,7 +1821,7 @@ describe("agentic.ui.MessageWriter", function()
 
             assert.equal(
                 " think(Explore the repo) · sub-agent: 3 tool calls, last: execute(cat <<'EOF' ⏎ // one ⏎ // two ⏎ EOF) ",
-                headers[1][1][1]
+                headers[1][2][1]
             )
         end)
 
@@ -1840,10 +1840,34 @@ describe("agentic.ui.MessageWriter", function()
 
             assert.equal(
                 " think(Test footer wrapping with a deliberately long sub-agent title) · sub-agent: 3 tool calls, last: execute(git log --oneline --decorate -20) ",
-                headers[1][1][1]
+                headers[1][2][1]
             )
             assert.is_true(content_has("think%(Test footer wrapping%.%.%.%)"))
         end)
+
+        it(
+            "starts every listed header with a marker in its border colour",
+            function()
+                local plain = make_agent_block(nil)
+                local coloured = make_agent_block(nil)
+                coloured.tool_call_id = "toolu_coloured"
+                coloured.border_hl_group = Theme.HL_GROUPS.SUBAGENT_PINK
+                writer:write_tool_call_block(plain)
+                writer:write_tool_call_block(coloured)
+
+                local headers =
+                    writer:list_headers({ "toolu_agent", "toolu_coloured" })
+
+                assert.equal(
+                    { "▌", Theme.HL_GROUPS.CODE_BLOCK_FENCE },
+                    headers[1][1]
+                )
+                assert.equal(
+                    { "▌", Theme.HL_GROUPS.SUBAGENT_PINK },
+                    headers[2][1]
+                )
+            end
+        )
 
         it("leaves a block without a summary unchanged", function()
             writer:write_tool_call_block(make_agent_block(nil))

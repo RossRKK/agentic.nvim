@@ -804,14 +804,15 @@ function MessageWriter:list_headers(tool_call_ids)
 
     return vim.tbl_map(function(entry)
         --- @type agentic.ui.StatusAnimation.VirtLine
-        local line = {}
-        local border_hl_group = entry.block.border_hl_group
-        if border_hl_group then
-            line[#line + 1] = { FOOTER_BORDER_MARKER, border_hl_group }
-        end
-        line[#line + 1] = {
-            self:_build_header_line(entry.block, 0),
-            Theme.get_status_hl_group(entry.block.status),
+        local line = {
+            {
+                FOOTER_BORDER_MARKER,
+                entry.block.border_hl_group or Theme.HL_GROUPS.CODE_BLOCK_FENCE,
+            },
+            {
+                self:_build_header_line(entry.block, 0),
+                Theme.get_status_hl_group(entry.block.status),
+            },
         }
         return line
     end, listed)
