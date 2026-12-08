@@ -49,6 +49,25 @@ describe("agentic.theme", function()
             )
         end)
 
+        it("gives a named colour's group whatever the agent type", function()
+            assert.equal(
+                Theme.HL_GROUPS.SUBAGENT_PINK,
+                Theme.get_subagent_hl_group("general-purpose", "pink")
+            )
+            assert.equal(
+                Theme.HL_GROUPS.SUBAGENT_PURPLE,
+                Theme.get_subagent_hl_group("Explore", "purple")
+            )
+        end)
+
+        it("accepts only the palette's colour names", function()
+            assert.equal("orange", Theme.parse_subagent_color("orange"))
+            assert.is_nil(Theme.parse_subagent_color("magenta"))
+            assert.is_nil(Theme.parse_subagent_color("Orange"))
+            assert.is_nil(Theme.parse_subagent_color(3))
+            assert.is_nil(Theme.parse_subagent_color(nil))
+        end)
+
         it("spreads agent types across the palette", function()
             local used = {}
             for i = 1, 64 do

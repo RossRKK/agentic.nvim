@@ -635,8 +635,10 @@ function SessionManager:_on_subagent_update(association, replaying)
         argument = child.title or "sub-agent",
         body = child.description and { child.description } or nil,
         status = SubagentRoster.display_status(child),
-        accent_hl_group = child.description
-            and Theme.get_subagent_hl_group(child.description),
+        accent_hl_group = child.description and Theme.get_subagent_hl_group(
+            child.description,
+            self:_subagent_color(child.description)
+        ),
     }
 
     if self.message_writer.tool_call_blocks[block.tool_call_id] then
@@ -711,6 +713,21 @@ function SessionManager:_agent_name()
         return nil
     end
     return name
+end
+
+--- The colour `Config.subagent_color` gives a sub-agent type, or nil when it names none.
+--- @param agent_type string
+--- @return agentic.Theme.SubagentColor|nil color
+function SessionManager:_subagent_color(agent_type)
+    if not Config.subagent_color then
+        return nil
+    end
+    local ok, color = pcall(Config.subagent_color, agent_type)
+    if not ok then
+        Logger.notify("Error in subagent_color: " .. tostring(color))
+        return nil
+    end
+    return Theme.parse_subagent_color(color)
 end
 
 --- @param mode_id string

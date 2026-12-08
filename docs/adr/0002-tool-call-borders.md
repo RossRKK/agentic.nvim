@@ -26,8 +26,9 @@ lives in `glyph_for_line`, range lookup in `block_range_at_row`
 - Window-local. No interference with user statuscolumn plugins.
 - No cache. Stateless. Write cost zero.
 - A block's own border group rides on its range extmark as `number_hl_group`
-  (sub-agent blocks set it from their agent type). The lookup that finds the
-  range returns it, so the border stays stateless.
+  (sub-agent blocks set it from `subagent_color`, else a hash of their agent
+  type). The lookup that finds the range returns it, so the border stays
+  stateless.
 
 ## Consequences
 

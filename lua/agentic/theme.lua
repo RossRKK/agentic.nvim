@@ -2,6 +2,8 @@ local FileSystem = require("agentic.utils.file_system")
 
 --- @alias agentic.Theme.SpinnerState "generating" | "thinking" | "searching" | "busy"
 
+--- @alias agentic.Theme.SubagentColor "red" | "yellow" | "green" | "cyan" | "blue" | "purple" | "orange" | "pink"
+
 --- @class agentic.Theme
 local Theme = {}
 
@@ -52,17 +54,20 @@ local COLORS = {
     spinner_searching_fg = "#e5c07b",
 }
 
--- Foregrounds readable on a dark background, one per sub-agent type bucket.
+-- stylua: ignore start
+-- Foregrounds readable on a dark background; the hash picks by position.
+--- @type { color: agentic.Theme.SubagentColor, hl_group: string, fg: string }[]
 local SUBAGENT_PALETTE = {
-    { Theme.HL_GROUPS.SUBAGENT_RED, "#e06c75" },
-    { Theme.HL_GROUPS.SUBAGENT_YELLOW, "#e5c07b" },
-    { Theme.HL_GROUPS.SUBAGENT_GREEN, "#98c379" },
-    { Theme.HL_GROUPS.SUBAGENT_CYAN, "#56b6c2" },
-    { Theme.HL_GROUPS.SUBAGENT_BLUE, "#61afef" },
-    { Theme.HL_GROUPS.SUBAGENT_PURPLE, "#c678dd" },
-    { Theme.HL_GROUPS.SUBAGENT_ORANGE, "#d19a66" },
-    { Theme.HL_GROUPS.SUBAGENT_PINK, "#ff87d7" },
+    { color = "red",    hl_group = Theme.HL_GROUPS.SUBAGENT_RED,    fg = "#e06c75" },
+    { color = "yellow", hl_group = Theme.HL_GROUPS.SUBAGENT_YELLOW, fg = "#e5c07b" },
+    { color = "green",  hl_group = Theme.HL_GROUPS.SUBAGENT_GREEN,  fg = "#98c379" },
+    { color = "cyan",   hl_group = Theme.HL_GROUPS.SUBAGENT_CYAN,   fg = "#56b6c2" },
+    { color = "blue",   hl_group = Theme.HL_GROUPS.SUBAGENT_BLUE,   fg = "#61afef" },
+    { color = "purple", hl_group = Theme.HL_GROUPS.SUBAGENT_PURPLE, fg = "#c678dd" },
+    { color = "orange", hl_group = Theme.HL_GROUPS.SUBAGENT_ORANGE, fg = "#d19a66" },
+    { color = "pink",   hl_group = Theme.HL_GROUPS.SUBAGENT_PINK,   fg = "#ff87d7" },
 }
+-- stylua: ignore end
 
 --- A lang map of extension to language identifier for markdown code fences
 --- Keep only possible unknown mappings
@@ -129,7 +134,7 @@ function Theme.setup()
     -- stylua: ignore end
 
     for _, entry in ipairs(SUBAGENT_PALETTE) do
-        highlights[#highlights + 1] = { entry[1], { fg = entry[2] } }
+        highlights[#highlights + 1] = { entry.hl_group, { fg = entry.fg } }
     end
 
     for _, hl in ipairs(highlights) do
@@ -155,14 +160,32 @@ function Theme.get_status_hl_group(status)
     return status_hl[status] or "Comment"
 end
 
---- The same agent type gets the same group in every session.
+--- The group of `color`, or with none the one the agent type hashes to, the same in every session.
 --- @param agent_type string
+--- @param color agentic.Theme.SubagentColor|nil
 --- @return string hl_group
-function Theme.get_subagent_hl_group(agent_type)
+function Theme.get_subagent_hl_group(agent_type, color)
+    for _, entry in ipairs(SUBAGENT_PALETTE) do
+        if entry.color == color then
+            return entry.hl_group
+        end
+    end
+
     -- The digest's tail keeps Claude Code's built-in general-purpose, Explore and Plan apart.
     local bucket = tonumber(vim.fn.sha256(agent_type):sub(-8), 16)
         % #SUBAGENT_PALETTE
-    return SUBAGENT_PALETTE[bucket + 1][1]
+    return SUBAGENT_PALETTE[bucket + 1].hl_group
+end
+
+--- @param value any
+--- @return agentic.Theme.SubagentColor|nil color nil unless `value` names a palette colour
+function Theme.parse_subagent_color(value)
+    for _, entry in ipairs(SUBAGENT_PALETTE) do
+        if entry.color == value then
+            return entry.color
+        end
+    end
+    return nil
 end
 
 --- @param state agentic.Theme.SpinnerState

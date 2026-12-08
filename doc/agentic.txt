@@ -1089,6 +1089,21 @@ nil keeps the provider's name.
   }
 <
 
+                                              *agentic-subagent-color*
+Sub-agent colour ~
+Colours a sub-agent's border and footer marker by its agent type. Return one
+of "red", "yellow", "green", "cyan", "blue", "purple", "orange" or "pink";
+nil or any other value keeps the colour the type hashes to. Each colour is
+the group `AgenticSubagent<Colour>`, e.g. `AgenticSubagentPurple`.
+>lua
+  --- @type agentic.PartialUserConfig
+  opts = {
+    subagent_color = function(agent_type)
+      return my_agent_colors[agent_type]
+    end,
+  }
+<
+
                                             *agentic-host-replacement*
 Host replacement ~
 Places the session `/new`, `/resume` or a provider switch starts, instead of

@@ -369,6 +369,7 @@
 --- @field headers agentic.UserConfig.Headers
 --- @field header_align agentic.UserConfig.HeaderAlign Where a panel's title sits in its winbar
 --- @field agent_name? fun(session_id: string): string|nil Names the agent in the chat's headings; nil keeps the provider's name
+--- @field subagent_color? fun(agent_type: string): agentic.Theme.SubagentColor|nil Colours a sub-agent type's blocks; nil or an unknown name keeps the colour its type hashes to
 --- @field host_replacement? fun(target: agentic.SessionManager, source: agentic.SessionManager|nil, replaces_source: boolean): boolean Places a session `/new`, `/resume` or a provider switch starts, and ends `source` when `replaces_source`; true when placed, false destroys `target`
 --- @field acp_configs agentic.UserConfig.ACPConfigs
 --- @field settings agentic.UserConfig.Settings
@@ -669,6 +670,8 @@ local ConfigDefault = {
     header_align = "center",
 
     agent_name = nil,
+
+    subagent_color = nil,
 
     host_replacement = nil,
 

@@ -4065,6 +4065,80 @@ describe("agentic.SessionManager sub-agent footer", function()
             )
         end)
 
+        describe("with subagent_color configured", function()
+            local logger_stub
+
+            before_each(function()
+                logger_stub = spy.stub(Logger, "notify")
+            end)
+
+            after_each(function()
+                logger_stub:revert()
+                Config.subagent_color = nil
+            end)
+
+            local HASHED = Theme.get_subagent_hl_group("general-purpose")
+
+            --- @type { name: string, color: function, expected: string }[]
+            local CASES = {
+                {
+                    name = "uses the colour it names for the agent type",
+                    color = function(agent_type)
+                        return agent_type == "general-purpose" and "pink" or nil
+                    end,
+                    expected = Theme.HL_GROUPS.SUBAGENT_PINK,
+                },
+                {
+                    name = "falls back to the hash when it returns nil",
+                    color = function()
+                        return nil
+                    end,
+                    expected = HASHED,
+                },
+                {
+                    name = "falls back to the hash for an unknown colour",
+                    color = function()
+                        return "magenta"
+                    end,
+                    expected = HASHED,
+                },
+                {
+                    name = "falls back to the hash for a non-string",
+                    color = function()
+                        return 3
+                    end,
+                    expected = HASHED,
+                },
+                {
+                    name = "falls back to the hash when it errors",
+                    color = function()
+                        error("no frontmatter")
+                    end,
+                    expected = HASHED,
+                },
+            }
+
+            for _, case in ipairs(CASES) do
+                it(case.name, function()
+                    Config.subagent_color = case.color
+
+                    associate(handlers_for(false), { kind = "running" })
+
+                    assert.equal(case.expected, child_border_hl_group())
+                end)
+            end
+
+            it("reports an error it raises", function()
+                Config.subagent_color = function()
+                    error("no frontmatter")
+                end
+
+                associate(handlers_for(false), { kind = "running" })
+
+                assert.spy(logger_stub).was.called(1)
+            end)
+        end)
+
         it("marks a pinned sub-agent with its agent type's colour", function()
             local handlers = handlers_for(false)
 

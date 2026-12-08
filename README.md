@@ -1365,6 +1365,30 @@ from `agent_name`; returning `nil` keeps `Agent - <provider name>`:
 }
 ```
 
+### Colouring Sub-agents
+
+Each sub-agent's border, and its marker in the footer while it runs, takes a
+colour from its agent type. By default the type is hashed to one of `red`,
+`yellow`, `green`, `cyan`, `blue`, `purple`, `orange` or `pink`, so a type keeps
+its colour across sessions. To choose the colour yourself, such as from the
+`color:` an agent's definition declares, return one of those names from
+`subagent_color`; `nil` or any other value keeps the hashed colour:
+
+```lua
+{
+  "carlos-algms/agentic.nvim",
+  --- @type agentic.PartialUserConfig
+  opts = {
+    subagent_color = function(agent_type)
+      return my_agent_colors[agent_type]
+    end,
+  },
+}
+```
+
+Each colour is the highlight group `AgenticSubagent<Colour>`, e.g.
+`AgenticSubagentPurple`.
+
 ### Placing Sessions Started From a Chat
 
 `/new`, `/resume` and a provider switch start a session that takes the current
