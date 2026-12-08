@@ -6,6 +6,9 @@ local AgentModes = require("agentic.acp.agent_modes")
 local Logger = require("agentic.utils.logger")
 local SessionManager = require("agentic.session_manager")
 local SessionStarter = require("agentic.session_starter")
+local Theme = require("agentic.theme")
+local ToolBlockBorder = require("agentic.ui.tool_block_border")
+local ToolCallBlocks = require("agentic.ui.tool_call_blocks")
 
 --- @return agentic.SessionManager manager
 local function new_test_manager()
@@ -4019,6 +4022,48 @@ describe("agentic.SessionManager sub-agent footer", function()
             block.subagent_session_id = "c1"
             handlers.on_tool_call(block)
         end
+
+        --- @return string|nil hl_group
+        local function child_border_hl_group()
+            local block = session.message_writer.tool_call_blocks.c1
+            local pos = vim.api.nvim_buf_get_extmark_by_id(
+                session.widget.buf_nrs.chat,
+                ToolCallBlocks.NS_TOOL_BLOCKS,
+                block.extmark_id,
+                {}
+            )
+            local _, hl_group = ToolBlockBorder.glyph_for_line(
+                session.widget.buf_nrs.chat,
+                pos[1],
+                0
+            )
+            return hl_group
+        end
+
+        it("draws a sub-agent's border in its agent type's colour", function()
+            local handlers = handlers_for(false)
+
+            associate(handlers, { kind = "running" })
+            local written = child_border_hl_group()
+            associate(handlers, { kind = "idle", stop_reason = "end_turn" })
+
+            local expected = Theme.get_subagent_hl_group("general-purpose")
+            assert.equal(expected, written)
+            assert.equal(expected, child_border_hl_group())
+        end)
+
+        it("draws a sub-agent without a type in the fence colour", function()
+            handlers_for(false).on_subagent_update({
+                child_session_id = "c1",
+                parent_session_id = "test-session",
+                title = "Run sleep and cat notes",
+            })
+
+            assert.equal(
+                Theme.HL_GROUPS.CODE_BLOCK_FENCE,
+                child_border_hl_group()
+            )
+        end)
 
         it("pins a running sub-agent after its parent's turn ends", function()
             local handlers = handlers_for(false)

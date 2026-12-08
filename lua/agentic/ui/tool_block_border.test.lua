@@ -1,4 +1,5 @@
 local assert = require("tests.helpers.assert")
+local Theme = require("agentic.theme")
 local ToolBlockBorder = require("agentic.ui.tool_block_border")
 local ToolCallBlocks = require("agentic.ui.tool_call_blocks")
 
@@ -31,7 +32,8 @@ describe("agentic.ui.ToolBlockBorder", function()
 
     --- @param start_row integer
     --- @param end_row integer
-    local function add_block(start_row, end_row)
+    --- @param accent_hl_group string|nil
+    local function add_block(start_row, end_row, accent_hl_group)
         vim.api.nvim_buf_set_extmark(
             bufnr,
             ToolCallBlocks.NS_TOOL_BLOCKS,
@@ -40,8 +42,17 @@ describe("agentic.ui.ToolBlockBorder", function()
             {
                 end_row = end_row,
                 right_gravity = false,
+                number_hl_group = accent_hl_group,
             }
         )
+    end
+
+    --- @param row integer
+    --- @param virtnum integer
+    --- @return string|nil hl_group
+    local function hl_group_at(row, virtnum)
+        local _, hl_group = ToolBlockBorder.glyph_for_line(bufnr, row, virtnum)
+        return hl_group
     end
 
     it(
@@ -78,5 +89,21 @@ describe("agentic.ui.ToolBlockBorder", function()
         assert.equal(" ", ToolBlockBorder.glyph_for_line(bufnr, 6, 0))
         assert.equal("╭", ToolBlockBorder.glyph_for_line(bufnr, 7, 0))
         assert.equal("╰", ToolBlockBorder.glyph_for_line(bufnr, 9, 0))
+    end)
+
+    it("draws a block's whole border in its accent group", function()
+        add_block(1, 5, Theme.HL_GROUPS.SUBAGENT_3)
+
+        assert.equal(Theme.HL_GROUPS.SUBAGENT_3, hl_group_at(1, 0))
+        assert.equal(Theme.HL_GROUPS.SUBAGENT_3, hl_group_at(3, 1))
+        assert.equal(Theme.HL_GROUPS.SUBAGENT_3, hl_group_at(5, 0))
+    end)
+
+    it("draws a block without an accent in the fence group", function()
+        add_block(1, 5, Theme.HL_GROUPS.SUBAGENT_3)
+        add_block(7, 9)
+
+        assert.equal(Theme.HL_GROUPS.CODE_BLOCK_FENCE, hl_group_at(7, 0))
+        assert.equal(Theme.HL_GROUPS.CODE_BLOCK_FENCE, hl_group_at(9, 0))
     end)
 end)

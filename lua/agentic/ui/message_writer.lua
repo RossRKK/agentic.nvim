@@ -58,6 +58,7 @@ local MARKDOWN_BODY_KINDS = { think = true, SubAgent = true }
 --- @field argument? string
 --- @field file_path? string
 --- @field extmark_id? integer Range extmark spanning the block
+--- @field accent_hl_group? string Border group in place of the fence's
 --- @field status? agentic.acp.ToolCallStatus
 --- @field body? string[]
 --- @field diff? agentic.ui.MessageWriter.ToolCallDiff
@@ -514,12 +515,7 @@ function MessageWriter:write_tool_call_block(tool_call_block)
         )
 
         tool_call_block.extmark_id =
-            vim.api.nvim_buf_set_extmark(bufnr, NS_TOOL_BLOCKS, start_row, 0, {
-                id = tool_call_block.extmark_id,
-                end_row = end_row,
-                right_gravity = false,
-                end_right_gravity = true,
-            })
+            self:_set_block_extmark(tool_call_block, start_row, end_row)
 
         self.tool_call_blocks[tool_call_block.tool_call_id] = tool_call_block
 
@@ -678,12 +674,7 @@ function MessageWriter:update_tool_call_block(tool_call_block)
             highlight_ranges
         )
 
-        vim.api.nvim_buf_set_extmark(bufnr, NS_TOOL_BLOCKS, start_row, 0, {
-            id = tracker.extmark_id,
-            end_row = new_end_row,
-            right_gravity = false,
-            end_right_gravity = true,
-        })
+        self:_set_block_extmark(tracker, start_row, new_end_row)
 
         self:_apply_status_highlights_if_present(tracker)
 
@@ -707,6 +698,28 @@ function MessageWriter:update_tool_call_block(tool_call_block)
     end)
 
     self:_apply_scroll(self.bufnr)
+end
+
+--- Places or moves the block's range extmark.
+--- @param tool_call_block agentic.ui.MessageWriter.ToolCallBlock
+--- @param start_row integer
+--- @param end_row integer
+--- @return integer extmark_id
+function MessageWriter:_set_block_extmark(tool_call_block, start_row, end_row)
+    return vim.api.nvim_buf_set_extmark(
+        self.bufnr,
+        NS_TOOL_BLOCKS,
+        start_row,
+        0,
+        {
+            id = tool_call_block.extmark_id,
+            end_row = end_row,
+            right_gravity = false,
+            end_right_gravity = true,
+            -- The statuscolumn reads the border's group off the range it already looks up.
+            number_hl_group = tool_call_block.accent_hl_group,
+        }
+    )
 end
 
 --- Build the header line string for a tool call block

@@ -31,26 +31,30 @@ local function statuscolumn_bufnr()
     return nil
 end
 
---- @param text string
---- @return string text
-local function with_highlight(text)
-    return "%#" .. Theme.HL_GROUPS.CODE_BLOCK_FENCE .. "#" .. text .. "%*"
-end
-
 --- @param bufnr integer
 --- @param row integer
 --- @param virtnum integer
 --- @return string glyph
+--- @return string|nil hl_group nil when the line is outside every block
 function ToolBlockBorder.glyph_for_line(bufnr, row, virtnum)
     if virtnum < 0 then
-        return BLANK
+        return BLANK, nil
     end
 
     local range = ToolCallBlocks.block_range_at_row(bufnr, row)
     if not range then
-        return BLANK
+        return BLANK, nil
     end
 
+    local hl_group = range.accent_hl_group or Theme.HL_GROUPS.CODE_BLOCK_FENCE
+    return ToolBlockBorder._glyph_in_range(range, row, virtnum), hl_group
+end
+
+--- @param range agentic.ui.ToolCallBlocks.Range
+--- @param row integer
+--- @param virtnum integer
+--- @return string glyph
+function ToolBlockBorder._glyph_in_range(range, row, virtnum)
     if virtnum > 0 then
         return GLYPHS.VERTICAL
     end
@@ -73,13 +77,13 @@ local function render_statuscolumn()
         return BLANK
     end
 
-    local glyph =
+    local glyph, hl_group =
         ToolBlockBorder.glyph_for_line(bufnr, vim.v.lnum - 1, vim.v.virtnum)
-    if glyph == BLANK then
+    if not hl_group then
         return BLANK
     end
 
-    return with_highlight(glyph)
+    return "%#" .. hl_group .. "#" .. glyph .. "%*"
 end
 
 --- @return string text

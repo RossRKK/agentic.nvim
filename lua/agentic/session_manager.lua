@@ -11,6 +11,7 @@ local SlashCommands = require("agentic.acp.slash_commands")
 local SessionState = require("agentic.acp.session_state")
 local SubagentActivity = require("agentic.ui.subagent_activity")
 local SubagentRoster = require("agentic.ui.subagent_roster")
+local Theme = require("agentic.theme")
 local EnvironmentInfo = require("agentic.utils.environment_info")
 local Hooks = require("agentic.utils.hooks")
 
@@ -634,6 +635,8 @@ function SessionManager:_on_subagent_update(association, replaying)
         argument = child.title or "sub-agent",
         body = child.description and { child.description } or nil,
         status = SubagentRoster.display_status(child),
+        accent_hl_group = child.description
+            and Theme.get_subagent_hl_group(child.description),
     }
 
     if self.message_writer.tool_call_blocks[block.tool_call_id] then
