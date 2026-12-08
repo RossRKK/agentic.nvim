@@ -628,6 +628,8 @@ end
 function SessionManager:_on_subagent_update(association, replaying)
     local child = self.subagent_roster:apply(association, replaying)
     local agent_type = child.agent_type
+    local written =
+        self.message_writer.tool_call_blocks[association.child_session_id]
 
     --- @type agentic.ui.MessageWriter.ToolCallBlock
     local block = {
@@ -636,13 +638,10 @@ function SessionManager:_on_subagent_update(association, replaying)
         argument = child.title or "sub-agent",
         body = agent_type and { agent_type } or nil,
         status = SubagentRoster.display_status(child),
-        border_hl_group = agent_type and Theme.get_subagent_hl_group(
-            agent_type,
-            self:_subagent_color(agent_type)
-        ),
+        border_hl_group = self:_subagent_border_hl_group(written, agent_type),
     }
 
-    if self.message_writer.tool_call_blocks[block.tool_call_id] then
+    if written then
         self.message_writer:update_tool_call_block(block)
     else
         self.message_writer:write_tool_call_block(block)
@@ -714,6 +713,20 @@ function SessionManager:_agent_name()
         return nil
     end
     return name
+end
+
+--- A block keeps the colour it was first given, so `subagent_color` runs once per sub-agent.
+--- @param written agentic.ui.MessageWriter.ToolCallBlock|nil The sub-agent's block, once written
+--- @param agent_type string|nil
+--- @return string|nil hl_group
+function SessionManager:_subagent_border_hl_group(written, agent_type)
+    if (written and written.border_hl_group) or not agent_type then
+        return nil
+    end
+    return Theme.get_subagent_hl_group(
+        agent_type,
+        self:_subagent_color(agent_type)
+    )
 end
 
 --- @param agent_type string

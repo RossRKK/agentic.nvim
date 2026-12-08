@@ -4148,6 +4148,27 @@ describe("agentic.SessionManager sub-agent footer", function()
                 end)
             end
 
+            it(
+                "asks once per sub-agent, so an error is reported once",
+                function()
+                    local calls = 0
+                    Config.subagent_color = function()
+                        calls = calls + 1
+                        error("no frontmatter")
+                    end
+                    local handlers = handlers_for(false)
+
+                    associate(handlers, { kind = "running" })
+                    associate(
+                        handlers,
+                        { kind = "idle", stop_reason = "end_turn" }
+                    )
+
+                    assert.equal(1, calls)
+                    assert.spy(logger_stub).was.called(1)
+                end
+            )
+
             it("reports an error it raises", function()
                 Config.subagent_color = function()
                     error("no frontmatter")
