@@ -60,6 +60,7 @@ agentic-slash-commands	agentic.txt	/*agentic-slash-commands*
 agentic-spinner-chars	agentic.txt	/*agentic-spinner-chars*
 agentic-status-icons	agentic.txt	/*agentic-status-icons*
 agentic-subagent-activity-config	agentic.txt	/*agentic-subagent-activity-config*
+agentic-subagent-color	agentic.txt	/*agentic-subagent-color*
 agentic-system-context	agentic.txt	/*agentic-system-context*
 agentic-tool-call-title-config	agentic.txt	/*agentic-tool-call-title-config*
 agentic-usage	agentic.txt	/*agentic-usage*
