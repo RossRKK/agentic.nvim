@@ -5,16 +5,6 @@ local assert = require("tests.helpers.assert")
 -- they validate that the (partial) type annotations allow incomplete
 -- nested tables without triggering type errors or lint warnings.
 describe("config_default", function()
-    it("runs Antigravity's ACP server as `agy acp`", function()
-        local provider =
-            require("agentic.config_default").acp_providers["antigravity-acp"]
-
-        assert.same(
-            { command = "agy", args = { "acp" } },
-            { command = provider.command, args = provider.args }
-        )
-    end)
-
     describe("agentic.PartialUserConfig type", function()
         it("accepts a partial top-level config without warnings", function()
             --- @type agentic.PartialUserConfig
@@ -124,5 +114,17 @@ describe("config_default", function()
 
             assert.is_table(cfg)
         end)
+    end)
+end)
+
+describe("config_default.acp_providers", function()
+    it("runs Antigravity's ACP server as `agy acp`", function()
+        local provider = require("agentic.config_default").acp_providers["antigravity-acp"]
+            or {}
+
+        assert.same(
+            { command = "agy", args = { "acp" } },
+            { command = provider.command, args = provider.args }
+        )
     end)
 end)
