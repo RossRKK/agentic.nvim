@@ -17,6 +17,13 @@ describe("config_default", function()
             assert.equal("claude-agent-acp", cfg.provider)
         end)
 
+        it("accepts antigravity-acp as the provider", function()
+            --- @type agentic.PartialUserConfig
+            local cfg = { provider = "antigravity-acp" }
+
+            assert.equal("antigravity-acp", cfg.provider)
+        end)
+
         it("accepts partial nested windows config", function()
             --- @type agentic.PartialUserConfig
             local cfg = {

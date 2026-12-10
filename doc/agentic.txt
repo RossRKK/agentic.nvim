@@ -48,6 +48,7 @@ interface, your colors, and your keymaps.
 Supported providers:
   - Claude (claude-agent-acp)
   - Gemini (gemini-acp)
+  - Antigravity (antigravity-acp)
   - Codex (codex-acp)
   - OpenCode (opencode-acp)
   - Cursor Agent (cursor-acp)
@@ -87,6 +88,10 @@ Provider install commands (always check official docs):
     `pnpm add -g @google/gemini-cli`
     OR `npm i -g @google/gemini-cli`
     OR `brew install --cask gemini`
+
+  agy                                       *agentic-install-antigravity*
+    https://github.com/google-antigravity/antigravity-cli
+    Gemini CLI's successor for individual Google accounts.
 
   codex-acp                                      *agentic-install-codex*
     https://github.com/zed-industries/codex-acp
@@ -238,10 +243,10 @@ provider ~
   Default: `"claude-agent-acp"`
 
   The ACP provider to use. Built-in providers:
-  `"claude-agent-acp"`, `"claude-acp"`, `"gemini-acp"`, `"codex-acp"`,
-  `"opencode-acp"`, `"cursor-acp"`, `"copilot-acp"`, `"auggie-acp"`,
-  `"mistral-vibe-acp"`, `"cline-acp"`, `"goose-acp"`, `"kiro-acp"`,
-  `"pi-acp"`.
+  `"claude-agent-acp"`, `"claude-acp"`, `"gemini-acp"`,
+  `"antigravity-acp"`, `"codex-acp"`, `"opencode-acp"`, `"cursor-acp"`,
+  `"copilot-acp"`, `"auggie-acp"`, `"mistral-vibe-acp"`, `"cline-acp"`,
+  `"goose-acp"`, `"kiro-acp"`, `"pi-acp"`.
 
                                       *agentic-config-acp-providers*
 acp_providers ~

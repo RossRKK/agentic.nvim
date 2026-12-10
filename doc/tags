@@ -29,6 +29,7 @@ agentic-hooks	agentic.txt	/*agentic-hooks*
 agentic-host-replacement	agentic.txt	/*agentic-host-replacement*
 agentic-image-paste	agentic.txt	/*agentic-image-paste*
 agentic-images	agentic.txt	/*agentic-images*
+agentic-install-antigravity	agentic.txt	/*agentic-install-antigravity*
 agentic-install-auggie	agentic.txt	/*agentic-install-auggie*
 agentic-install-claude	agentic.txt	/*agentic-install-claude*
 agentic-install-cline	agentic.txt	/*agentic-install-cline*
