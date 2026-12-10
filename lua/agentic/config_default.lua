@@ -402,8 +402,6 @@ local ConfigDefault = {
             env = {},
         },
 
-        -- Gemini CLI's successor; Gemini CLI no longer serves individual
-        -- Google accounts, only API keys and Gemini Code Assist licences.
         ["antigravity-acp"] = {
             name = "Antigravity ACP",
             command = "agy",
