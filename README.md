@@ -229,6 +229,7 @@ tools like `nvm`, `fnm`, etc...
 | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [claude-agent-acp][claude-agent-acp] | `pnpm add -g @agentclientprotocol/claude-agent-acp`<br/> **OR** `npm i -g @agentclientprotocol/claude-agent-acp`<br/> **OR** [Download binary][claude-agent-acp-releases]                                                                                                            |
 | [gemini-cli][gemini-cli]             | `pnpm add -g @google/gemini-cli`<br/> **OR** `npm i -g @google/gemini-cli`<br/> **OR** `brew install --cask gemini`                                                                                                                                                                  |
+| [antigravity-cli][antigravity-cli]   | `curl -fsSL https://antigravity.google/cli/install.sh \| bash`                                                                                                                                                                                                                       |
 | [codex-acp][codex-acp]               | `pnpm add -g @zed-industries/codex-acp`<br/> **OR** `npm i -g @zed-industries/codex-acp`<br/> **OR** [Download binary][codex-acp-releases]                                                                                                                                           |
 | [opencode][opencode]                 | `pnpm add -g opencode-ai`<br/> **OR** `npm i -g opencode-ai`<br/> **OR** `brew install opencode`<br/> **OR** `curl -fsSL https://opencode.ai/install \| bash`                                                                                                                        |
 | [cursor-agent][cursor-agent-docs]    | `curl https://cursor.com/install -fsS \| bash` **OR** windows: `irm 'https://cursor.com/install?win32=true' \| iex`<br/> **OR** See [Cursor docs][cursor-agent-docs]                                                                                                                 |
@@ -261,7 +262,7 @@ tools like `nvm`, `fnm`, etc...
 
   --- @type agentic.PartialUserConfig
   opts = {
-    -- Any ACP-compatible provider works. Built-in: "claude-agent-acp" | "gemini-acp" | "codex-acp" | "opencode-acp" | "cursor-acp" | "copilot-acp" | "auggie-acp" | "mistral-vibe-acp" | "cline-acp" | "goose-acp" | "kiro-acp" | "pi-acp"
+    -- Any ACP-compatible provider works. Built-in: "claude-agent-acp" | "gemini-acp" | "antigravity-acp" | "codex-acp" | "opencode-acp" | "cursor-acp" | "copilot-acp" | "auggie-acp" | "mistral-vibe-acp" | "cline-acp" | "goose-acp" | "kiro-acp" | "pi-acp"
     provider = "claude-agent-acp", -- setting the name here is all you need to get started
   },
 
@@ -1722,6 +1723,7 @@ the the acknowledgments 😊.
 
 [claude-agent-acp]: https://github.com/agentclientprotocol/claude-agent-acp
 [claude-agent-acp-releases]: https://github.com/agentclientprotocol/claude-agent-acp/releases
+[antigravity-cli]: https://github.com/google-antigravity/antigravity-cli
 [gemini-cli]: https://github.com/gemini-cli/gemini-cli
 [codex-acp]: https://github.com/zed-industries/codex-acp
 [codex-acp-releases]: https://github.com/zed-industries/codex-acp/releases

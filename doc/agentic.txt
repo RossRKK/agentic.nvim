@@ -91,7 +91,7 @@ Provider install commands (always check official docs):
 
   agy                                       *agentic-install-antigravity*
     https://github.com/google-antigravity/antigravity-cli
-    Gemini CLI's successor for individual Google accounts.
+    `curl -fsSL https://antigravity.google/cli/install.sh | bash`
 
   codex-acp                                      *agentic-install-codex*
     https://github.com/zed-industries/codex-acp
@@ -176,10 +176,10 @@ Using lazy.nvim: ~
     --- @type agentic.PartialUserConfig
     opts = {
       -- Any ACP-compatible provider works. Built-in:
-      -- "claude-agent-acp" | "gemini-acp" | "codex-acp"
-      -- "opencode-acp" | "cursor-acp" | "copilot-acp"
-      -- "auggie-acp" | "mistral-vibe-acp" | "cline-acp"
-      -- "goose-acp" | "kiro-acp" | "pi-acp"
+      -- "claude-agent-acp" | "gemini-acp" | "antigravity-acp"
+      -- "codex-acp" | "opencode-acp" | "cursor-acp"
+      -- "copilot-acp" | "auggie-acp" | "mistral-vibe-acp"
+      -- "cline-acp" | "goose-acp" | "kiro-acp" | "pi-acp"
       provider = "claude-agent-acp",
     },
 
