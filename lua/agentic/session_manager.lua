@@ -1013,8 +1013,17 @@ function SessionManager:_build_handlers(is_replaying)
             local function wrapped_callback(option_id)
                 callback(option_id)
 
-                local is_rejection = option_id == "reject_once"
-                    or option_id == "reject_always"
+                local chosen_kind = option_id
+                if option_id and type(request.options) == "table" then
+                    for _, opt in ipairs(request.options) do
+                        if opt.optionId == option_id and opt.kind then
+                            chosen_kind = opt.kind
+                            break
+                        end
+                    end
+                end
+                local is_rejection = chosen_kind == "reject_once"
+                    or chosen_kind == "reject_always"
                 self.diff_coordinator:clear(
                     request.toolCall.toolCallId,
                     is_rejection
