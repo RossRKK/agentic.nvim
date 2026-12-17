@@ -39,8 +39,12 @@ vim.env.LUA_PATH = tests_path .. ";;"
 
 local MiniTest = require("mini.test")
 
--- Test runs record their turns in a scratch file, not the user's log.
-require("agentic.utils.logger").record_file = vim.fn.tempname()
+-- Keep test runs out of the user's agentic.log: this nvim's stdpath is already
+-- fixed, and child nvims take theirs from XDG_STATE_HOME.
+local test_state = vim.fn.tempname()
+vim.env.XDG_STATE_HOME = test_state
+require("agentic.utils.logger").record_file = test_state .. "/agentic.log"
+vim.fn.mkdir(test_state, "p")
 
 MiniTest.setup({
     collect = {
