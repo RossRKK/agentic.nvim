@@ -98,24 +98,22 @@ function Logger.debug_to_file(...)
     end
 end
 
---- Where `Logger.record` appends: usually `~/.local/state/nvim/agentic.log` on Mac/Linux
 Logger.record_file = vim.fn.stdpath("log") .. "/agentic.log"
 
---- Append one line for `event` to `Logger.record_file`, whether or not debug is on:
---- a few lines per prompt, so what happened to a turn can be read after the fact.
+--- Always written, unlike debug logs, so a turn's history can be read after the fact.
+--- One JSON object per line; a few lines per prompt, so it is left to grow.
 --- @param event string
---- @param fields table<string, string|number|boolean|nil>
+--- @param fields table<string, string|number|boolean>
 function Logger.record(event, fields)
-    local names = vim.tbl_keys(fields)
-    table.sort(names)
-    local parts = { Logger.get_timestamp(), event }
-    for _, name in ipairs(names) do
-        parts[#parts + 1] = name .. "=" .. tostring(fields[name])
-    end
+    local entry = vim.tbl_extend(
+        "error",
+        { time = Logger.get_timestamp(), event = event },
+        fields
+    )
 
     local file = io.open(Logger.record_file, "a")
     if file then
-        file:write(table.concat(parts, " ") .. "\n")
+        file:write(vim.json.encode(entry) .. "\n")
         file:close()
     end
 end
