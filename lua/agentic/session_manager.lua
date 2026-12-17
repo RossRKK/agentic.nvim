@@ -903,6 +903,7 @@ function SessionManager:_handle_input_submit(input_text)
     local this_prompt = {}
     self._latest_prompt = this_prompt
     self.is_generating = true
+    Logger.record("prompt_sent", { session = session_id })
 
     self.agent:send_prompt(self.session_id, prompt, function(response, err)
         vim.schedule(function()
@@ -911,6 +912,12 @@ function SessionManager:_handle_input_submit(input_text)
             end
 
             local ends_turn = self._latest_prompt == this_prompt
+            Logger.record("prompt_answered", {
+                session = session_id,
+                stop_reason = response and response.stopReason,
+                error = err and err.message,
+                ends_turn = ends_turn,
+            })
             self.message_writer:write_finish_message(response, err)
             if ends_turn then
                 self.status_animation:stop()

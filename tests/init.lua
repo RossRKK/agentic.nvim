@@ -39,6 +39,9 @@ vim.env.LUA_PATH = tests_path .. ";;"
 
 local MiniTest = require("mini.test")
 
+-- Test runs record their turns in a scratch file, not the user's log.
+require("agentic.utils.logger").record_file = vim.fn.tempname()
+
 MiniTest.setup({
     collect = {
         emulate_busted = true,

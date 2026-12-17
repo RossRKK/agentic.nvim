@@ -1,6 +1,7 @@
 local Config = require("agentic.config")
 
 --- @class agentic.utils.Logger
+--- @field record_file string
 local Logger = {}
 
 function Logger.get_timestamp()
@@ -94,6 +95,28 @@ function Logger.debug_to_file(...)
         file:close()
     else
         Logger.notify("Failed to write to log file: " .. log_file_path)
+    end
+end
+
+--- Where `Logger.record` appends: usually `~/.local/state/nvim/agentic.log` on Mac/Linux
+Logger.record_file = vim.fn.stdpath("log") .. "/agentic.log"
+
+--- Append one line for `event` to `Logger.record_file`, whether or not debug is on:
+--- a few lines per prompt, so what happened to a turn can be read after the fact.
+--- @param event string
+--- @param fields table<string, string|number|boolean|nil>
+function Logger.record(event, fields)
+    local names = vim.tbl_keys(fields)
+    table.sort(names)
+    local parts = { Logger.get_timestamp(), event }
+    for _, name in ipairs(names) do
+        parts[#parts + 1] = name .. "=" .. tostring(fields[name])
+    end
+
+    local file = io.open(Logger.record_file, "a")
+    if file then
+        file:write(table.concat(parts, " ") .. "\n")
+        file:close()
     end
 end
 
