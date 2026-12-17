@@ -21,6 +21,7 @@ local Hooks = require("agentic.utils.hooks")
 --- @field provider_name agentic.UserConfig.ProviderName
 --- @field _is_first_message boolean
 --- @field is_generating boolean
+--- @field _latest_prompt? table The prompt whose answer ends the running turn
 --- @field widget agentic.ui.ChatWidget
 --- @field agent agentic.acp.ACPClient
 --- @field message_writer agentic.ui.MessageWriter
@@ -897,6 +898,10 @@ function SessionManager:_handle_input_submit(input_text)
     -- The agent clears its own context; the chat only shows what it still holds.
     local clears_context = input_text:match("^/clear%s*$") ~= nil
 
+    -- A prompt sent while a turn runs joins it, and the agent answers the earlier prompt
+    -- first: only the answer to the latest one ends the turn.
+    local this_prompt = {}
+    self._latest_prompt = this_prompt
     self.is_generating = true
 
     self.agent:send_prompt(self.session_id, prompt, function(response, err)
@@ -905,9 +910,12 @@ function SessionManager:_handle_input_submit(input_text)
                 return
             end
 
+            local ends_turn = self._latest_prompt == this_prompt
             self.message_writer:write_finish_message(response, err)
-            self.status_animation:stop()
-            self.is_generating = false
+            if ends_turn then
+                self.status_animation:stop()
+                self.is_generating = false
+            end
             self:_refresh_subagent_footer()
             if clears_context and not err then
                 self:_clear_chat()

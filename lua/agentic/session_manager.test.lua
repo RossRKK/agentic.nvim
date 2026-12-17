@@ -1809,6 +1809,95 @@ describe("agentic.SessionManager", function()
         end)
     end)
 
+    describe("a prompt sent while a turn runs", function()
+        --- @type TestStub
+        local schedule_stub
+        --- @type fun(response: table|nil, err: table|nil)[]
+        local answers
+        --- @type TestSpy
+        local animation_stop
+
+        before_each(function()
+            answers = {}
+            animation_stop = spy.new(function() end)
+            schedule_stub = spy.stub(vim, "schedule")
+            schedule_stub:invokes(function(fn)
+                fn()
+            end)
+        end)
+
+        after_each(function()
+            schedule_stub:revert()
+        end)
+
+        --- @return agentic.SessionManager
+        local function make_session()
+            local empty = {
+                is_empty = function()
+                    return true
+                end,
+            }
+            local session = {
+                session_id = "session-1",
+                is_generating = false,
+                _is_first_message = false,
+                chat_history = { add_message = function() end },
+                message_writer = {
+                    write_message = function() end,
+                    write_finish_message = function() end,
+                },
+                todo_list = { close_if_all_completed = function() end },
+                code_selection = empty,
+                file_list = empty,
+                diagnostics_list = empty,
+                status_animation = {
+                    start = function() end,
+                    stop = animation_stop,
+                },
+                widget = { get_visible_tab_id = function() end },
+                agent = {
+                    provider_config = { name = "TestProvider" },
+                    send_prompt = function(_self, _sid, _prompt, callback)
+                        answers[#answers + 1] = callback
+                    end,
+                },
+                can_submit_prompt = function()
+                    return true
+                end,
+                _refresh_subagent_footer = function() end,
+            }
+            setmetatable(session, { __index = SessionManager })
+            --- @cast session agentic.SessionManager
+            return session
+        end
+
+        it(
+            "keeps the turn generating when the earlier prompt is answered",
+            function()
+                local session = make_session()
+                session:_handle_input_submit("first")
+                session:_handle_input_submit("second")
+
+                answers[1]({ stopReason = "end_turn" }, nil)
+
+                assert.is_true(session.is_generating)
+                assert.spy(animation_stop).was.called(0)
+            end
+        )
+
+        it("ends the turn when the latest prompt is answered", function()
+            local session = make_session()
+            session:_handle_input_submit("first")
+            session:_handle_input_submit("second")
+
+            answers[1]({ stopReason = "end_turn" }, nil)
+            answers[2]({ stopReason = "end_turn" }, nil)
+
+            assert.is_false(session.is_generating)
+            assert.spy(animation_stop).was.called(1)
+        end)
+    end)
+
     describe("send_prompt callback ignores stale session", function()
         --- @type TestStub
         local schedule_stub

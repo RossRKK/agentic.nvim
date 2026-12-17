@@ -236,15 +236,16 @@ function Agentic.stop_generation(opts)
         return
     end
 
-    if session.is_generating and session.session_id then
+    -- The turn is left generating until the agent answers its prompt, so a stop the agent
+    -- missed can be sent again rather than the chat claiming a stop that never happened.
+    local cancel = session.is_generating and session.session_id ~= nil
+    if cancel then
         session.agent:stop_generation(session.session_id)
     end
 
     if session.session_id then
         session.permission_manager:cancel_session(session.session_id)
     end
-    session.is_generating = false
-    session.status_animation:stop()
 end
 
 --- Stops the current work of the session's running sub-agents, leaving its own reply going

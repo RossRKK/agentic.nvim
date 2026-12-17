@@ -853,32 +853,64 @@ describe("agentic: switch_provider", function()
         assert.are_not.equal(eligible_anchor, placement_anchor)
     end)
 
-    it("stop_generation resets is_generating and stops animation", function()
+    it(
+        "stop_generation cancels the turn and leaves it generating until the agent answers",
+        function()
+            local Agentic = require("agentic")
+
+            local session = create_session()
+            session.session_id = "test-session-id" --[[@as string]]
+            session.is_generating = true
+
+            -- Avoids a real RPC call
+            local stop_generation_stub =
+                track_stub(session.agent, "stop_generation")
+            local permission_cancel_stub =
+                track_stub(session.permission_manager, "cancel_session")
+            local anim_stop_spy = track_stub(session.status_animation, "stop")
+
+            Agentic.stop_generation()
+
+            assert
+                .spy(stop_generation_stub).was
+                .called_with(session.agent, "test-session-id")
+            assert
+                .spy(permission_cancel_stub).was
+                .called_with(session.permission_manager, "test-session-id")
+            assert.is_true(session.is_generating)
+            assert.spy(anim_stop_spy).was.called(0)
+        end
+    )
+
+    it(
+        "stop_generation cancels again when the first stop was missed",
+        function()
+            local Agentic = require("agentic")
+
+            local session = create_session()
+            session.session_id = "test-session-id" --[[@as string]]
+            session.is_generating = true
+            local stop_generation_stub =
+                track_stub(session.agent, "stop_generation")
+
+            Agentic.stop_generation()
+            Agentic.stop_generation()
+
+            assert.spy(stop_generation_stub).was.called(2)
+        end
+    )
+
+    it("stop_generation sends no cancel when nothing generates", function()
         local Agentic = require("agentic")
 
         local session = create_session()
         session.session_id = "test-session-id" --[[@as string]]
-        session.is_generating = true
-
-        -- Avoids a real RPC call
         local stop_generation_stub =
             track_stub(session.agent, "stop_generation")
-        local permission_cancel_stub =
-            track_stub(session.permission_manager, "cancel_session")
-        local anim_stop_spy = track_stub(session.status_animation, "stop")
 
         Agentic.stop_generation()
 
-        -- Both immediate, not deferred to the callback
-        assert.spy(stop_generation_stub).was.called(1)
-        assert
-            .spy(stop_generation_stub).was
-            .called_with(session.agent, "test-session-id")
-        assert
-            .spy(permission_cancel_stub).was
-            .called_with(session.permission_manager, "test-session-id")
-        assert.is_false(session.is_generating)
-        assert.spy(anim_stop_spy).was.called(1)
+        assert.spy(stop_generation_stub).was.called(0)
     end)
 
     it(
@@ -902,8 +934,7 @@ describe("agentic: switch_provider", function()
             assert
                 .spy(stop_generation_stub).was
                 .called_with(named.agent, "named-session-id")
-            assert.is_false(named.is_generating)
-            assert.is_true(current.is_generating)
+            assert.spy(stop_generation_stub).was.called(1)
         end
     )
 
