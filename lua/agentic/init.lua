@@ -236,8 +236,7 @@ function Agentic.stop_generation(opts)
         return
     end
 
-    -- The turn is left generating until the agent answers its prompt, so a stop the agent
-    -- missed can be sent again rather than the chat claiming a stop that never happened.
+    -- Stay generating until the agent answers, so a stop it missed can be sent again.
     local sends_cancel = session.is_generating and session.session_id ~= nil
     Logger.record("stop_requested", {
         session = session.session_id,
