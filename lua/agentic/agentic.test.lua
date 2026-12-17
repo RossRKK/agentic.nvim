@@ -928,13 +928,15 @@ describe("agentic: switch_provider", function()
 
             local stop_generation_stub =
                 track_stub(named.agent, "stop_generation")
+            local current_stop_stub =
+                track_stub(current.agent, "stop_generation")
 
             Agentic.stop_generation({ session = named.session_key })
 
             assert
                 .spy(stop_generation_stub).was
                 .called_with(named.agent, "named-session-id")
-            assert.spy(stop_generation_stub).was.called(1)
+            assert.spy(current_stop_stub).was.called(0)
         end
     )
 
