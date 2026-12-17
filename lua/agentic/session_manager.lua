@@ -21,7 +21,7 @@ local Hooks = require("agentic.utils.hooks")
 --- @field provider_name agentic.UserConfig.ProviderName
 --- @field _is_first_message boolean
 --- @field is_generating boolean
---- @field _latest_prompt? table The prompt whose answer ends the running turn
+--- @field _unanswered_prompts integer Prompts of the running turn the agent has yet to answer
 --- @field widget agentic.ui.ChatWidget
 --- @field agent agentic.acp.ACPClient
 --- @field message_writer agentic.ui.MessageWriter
@@ -128,6 +128,7 @@ function SessionManager:new(
         provider_name = provider_name,
         _is_first_message = true,
         is_generating = false,
+        _unanswered_prompts = 0,
         _connection_error = false,
         _destroyed = false,
         _session_creation_failed = false,
@@ -898,10 +899,8 @@ function SessionManager:_handle_input_submit(input_text)
     -- The agent clears its own context; the chat only shows what it still holds.
     local clears_context = input_text:match("^/clear%s*$") ~= nil
 
-    -- A prompt sent while a turn runs joins it, and the agent answers the earlier prompt
-    -- first: only the answer to the latest one ends the turn.
-    local this_prompt = {}
-    self._latest_prompt = this_prompt
+    -- A prompt sent mid-turn joins it; the turn ends once every prompt is answered.
+    self._unanswered_prompts = self._unanswered_prompts + 1
     self.is_generating = true
     Logger.record("prompt_sent", { session = session_id })
 
@@ -911,7 +910,8 @@ function SessionManager:_handle_input_submit(input_text)
                 return
             end
 
-            local ends_turn = self._latest_prompt == this_prompt
+            self._unanswered_prompts = self._unanswered_prompts - 1
+            local ends_turn = self._unanswered_prompts == 0
             Logger.record("prompt_answered", {
                 session = session_id,
                 stop_reason = response and response.stopReason,
@@ -1175,6 +1175,7 @@ function SessionManager:complete_start(spec, result, err, callback)
     end
 
     self.session_id = result.session_id
+    self._unanswered_prompts = 0
     self.chat_history.session_id = result.session_id
     self.chat_history.timestamp = os.time()
     self:_apply_start_metadata(result.response)

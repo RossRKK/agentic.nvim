@@ -217,6 +217,7 @@ describe("agentic.SessionManager", function()
             start_spy = spy.new(function() end)
             session = {
                 is_generating = false,
+                _unanswered_prompts = 0,
                 status_animation = { start = start_spy },
                 _start_spinner = SessionManager._start_spinner,
             } --[[@as agentic.SessionManager]]
@@ -673,6 +674,7 @@ describe("agentic.SessionManager", function()
                 _connection_error = false,
                 _session_ready_callbacks = callbacks,
                 is_generating = true,
+                _unanswered_prompts = 0,
                 status_animation = { stop = stop_spy },
                 message_writer = { write_message = write_spy },
                 agent = { provider_config = { name = "TestProvider" } },
@@ -841,6 +843,7 @@ describe("agentic.SessionManager", function()
                 status_animation = { start = function() end },
                 agent = { provider_config = { name = "Test" } },
                 is_generating = true,
+                _unanswered_prompts = 0,
                 _on_session_update = SessionManager._on_session_update,
                 _start_spinner = SessionManager._start_spinner,
             } --[[@as agentic.SessionManager]]
@@ -1189,6 +1192,7 @@ describe("agentic.SessionManager", function()
                 },
                 status_animation = { start = function() end },
                 is_generating = true,
+                _unanswered_prompts = 0,
                 _start_spinner = SessionManager._start_spinner,
                 _reload_edited_file = SessionManager._reload_edited_file,
                 _reveal_subagent_tool_call = function() end,
@@ -1681,6 +1685,7 @@ describe("agentic.SessionManager", function()
             --- @type agentic.SessionManager
             local session = {
                 is_generating = true,
+                _unanswered_prompts = 0,
                 todo_list = { close_if_all_completed = close_todos_spy },
                 provider_name = "claude-acp",
                 agent = {},
@@ -1740,6 +1745,7 @@ describe("agentic.SessionManager", function()
             local session = {
                 session_id = "session-1",
                 is_generating = false,
+                _unanswered_prompts = 0,
                 _is_first_message = false,
                 chat_history = ChatHistory:new(),
                 message_writer = MessageWriter:new(chat_buf),
@@ -1840,6 +1846,7 @@ describe("agentic.SessionManager", function()
             local session = {
                 session_id = "session-1",
                 is_generating = false,
+                _unanswered_prompts = 0,
                 _is_first_message = false,
                 chat_history = { add_message = function() end },
                 message_writer = {
@@ -1885,7 +1892,24 @@ describe("agentic.SessionManager", function()
             end
         )
 
-        it("ends the turn when the latest prompt is answered", function()
+        it(
+            "keeps the turn generating when the latest prompt is answered first",
+            function()
+                local session = make_session()
+                session:_handle_input_submit("first")
+                session:_handle_input_submit("second")
+
+                answers[2](
+                    nil,
+                    { code = -1, message = "prompt already running" }
+                )
+
+                assert.is_true(session.is_generating)
+                assert.spy(animation_stop).was.called(0)
+            end
+        )
+
+        it("ends the turn when every prompt is answered", function()
             local session = make_session()
             session:_handle_input_submit("first")
             session:_handle_input_submit("second")
@@ -1932,6 +1956,7 @@ describe("agentic.SessionManager", function()
                     end,
                 },
                 is_generating = false,
+                _unanswered_prompts = 0,
                 _connection_error = false,
                 _is_restoring_session = false,
                 _is_first_message = false,
@@ -2268,6 +2293,7 @@ describe("agentic.SessionManager", function()
             session = {
                 _destroyed = false,
                 is_generating = false,
+                _unanswered_prompts = 0,
                 widget = { destroy = widget_destroy_spy },
                 message_writer = { destroy = writer_destroy_spy },
                 destroy = SessionManager.destroy,
@@ -2487,6 +2513,7 @@ describe("agentic.SessionManager", function()
                 session_id = "session-1",
                 session_key = 7,
                 is_generating = false,
+                _unanswered_prompts = 0,
                 _connection_error = false,
                 _is_restoring_session = false,
                 _is_first_message = false,
